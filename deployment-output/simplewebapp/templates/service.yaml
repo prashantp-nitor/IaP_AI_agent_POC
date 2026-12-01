@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.services.simplewebapp.serviceName | default "simplewebapp" }}
+  namespace: {{ .Values.services.simplewebapp.namespace | default .Release.Namespace }}
+  labels:
+    app: simplewebapp
+spec:
+  type: {{ .Values.services.simplewebapp.serviceType | default "LoadBalancer" }}
+  ports:
+    
+    - port: {{ index .Values.services.simplewebapp.ports 0 | default 8080 }}
+      targetPort: {{ .Values.services.simplewebapp.containerPort | default 8080 }}
+      protocol: TCP
+      name: http
+    
+  selector:
+    app: simplewebapp

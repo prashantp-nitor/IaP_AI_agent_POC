@@ -1,0 +1,6 @@
+cluster_name: aks-3-tier-app-fitcart-aks
+resource_group: AZET-RG-Daas-Platform
+region: westus
+cloud_provider: azure
+namespace: simplewebapp
+registry: azdaasdeployment.azurecr.io

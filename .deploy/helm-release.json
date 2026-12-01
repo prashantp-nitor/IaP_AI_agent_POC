@@ -1,8 +1,8 @@
 {
-  "job_id": "10879dec-3ffd-4c49-b1ad-ae522c9eb809",
-  "dispatched_at": "2026-11-27T10:28:02Z",
-  "target_cluster": "test-demo-4-aks",
+  "job_id": "678f9294-003e-449a-a6ae-61ad074f1403",
+  "dispatched_at": "2026-12-01T08:41:11Z",
+  "target_cluster": "aks-3-tier-app-fitcart-aks",
   "resource_group": "AZET-RG-Daas-Platform",
-  "namespace": "3-tier-app-fitcart",
-  "image_tag": "sha-10879dec"
+  "namespace": "simplewebapp",
+  "image_tag": "sha-678f9294"
 }

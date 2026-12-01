@@ -8,18 +8,18 @@ on:
       - "networking"
       
     paths:
-      - "deployment-output/3-tier-app-fitcart/**"
+      - "deployment-output/simplewebapp/**"
       - "deployment-output/**"
   workflow_dispatch:
     inputs:
       job_id:
         description: "DaaS Job ID"
         required: false
-        default: "10879dec-3ffd-4c49-b1ad-ae522c9eb809"
+        default: "678f9294-003e-449a-a6ae-61ad074f1403"
       image_tag:
         description: "Container Image Tag"
         required: false
-        default: "sha-10879dec"
+        default: "sha-678f9294"
 
 permissions:
   id-token: write
@@ -27,8 +27,8 @@ permissions:
 
 env:
   REGISTRY: azdaasdeployment.azurecr.io
-  NAMESPACE: 3-tier-app-fitcart
-  JOB_ID: ${{ inputs.job_id || '10879dec-3ffd-4c49-b1ad-ae522c9eb809' }}
+  NAMESPACE: simplewebapp
+  JOB_ID: ${{ inputs.job_id || '678f9294-003e-449a-a6ae-61ad074f1403' }}
 
 jobs:
   deploy-to-kubernetes:
@@ -45,7 +45,7 @@ jobs:
       - name: Resolve Target Cluster & Key Vault
         id: resolve_target
         run: |
-          DEPLOY_TARGET_FILE="deployment-output/3-tier-app-fitcart/.deploy-target"
+          DEPLOY_TARGET_FILE="deployment-output/simplewebapp/.deploy-target"
           if [ ! -f "$DEPLOY_TARGET_FILE" ]; then
             DEPLOY_TARGET_FILE="deployment-output/${{ env.NAMESPACE }}/.deploy-target"
           fi
@@ -91,7 +91,7 @@ jobs:
         run: |
           PROJECT_DIR="${{ steps.resolve_target.outputs.project_dir }}"
           if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR" ]; then
-            PROJECT_DIR="deployment-output/3-tier-app-fitcart"
+            PROJECT_DIR="deployment-output/simplewebapp"
           fi
           if [ ! -d "$PROJECT_DIR" ]; then
             PROJECT_DIR="deployment-output/${{ env.NAMESPACE }}"
@@ -110,95 +110,103 @@ jobs:
           fi
 
           for chart_path in $CHART_DIRS; do
-            CHART_NAME=$(yq e '.name' "$chart_path/Chart.yaml" 2>/dev/null || echo "3-tier-app-fitcart")
+            CHART_NAME=$(yq e '.name' "$chart_path/Chart.yaml" 2>/dev/null || echo "simplewebapp")
             if [ -z "$CHART_NAME" ] || [ "$CHART_NAME" = "null" ]; then
-              CHART_NAME="3-tier-app-fitcart"
+              CHART_NAME="simplewebapp"
             fi
             echo "=========================================="
             echo "Deploying Helm chart: $CHART_NAME from $chart_path"
             echo "=========================================="
 
-            helm upgrade --install "$CHART_NAME" "$chart_path" --namespace "${{ env.NAMESPACE }}" --create-namespace --set-string "global.registry=${{ env.REGISTRY }}" --set-string "global.deploymentStrategy=rolling" --set-string "services.backend.image.repository=${{ env.REGISTRY }}/backend" --set-string "services.backend.image.tag=${{ inputs.image_tag || 'sha-10879dec' }}" --set-string "services.backend.namespace=3-tier-app-fitcart" --set-string "services.frontend.image.repository=${{ env.REGISTRY }}/frontend" --set-string "services.frontend.image.tag=${{ inputs.image_tag || 'sha-10879dec' }}" --set-string "services.frontend.namespace=3-tier-app-fitcart" --timeout 5m0s
+            helm upgrade --install "$CHART_NAME" "$chart_path" --namespace "${{ env.NAMESPACE }}" --create-namespace --set-string "global.registry=${{ env.REGISTRY }}" --set-string "global.deploymentStrategy=rolling" --set-string "services.simplewebapp.image.repository=${{ env.REGISTRY }}/simplewebapp" --set-string "services.simplewebapp.image.tag=${{ inputs.image_tag || 'sha-678f9294' }}" --set-string "services.simplewebapp.namespace=simplewebapp" --timeout 5m0s
           done
 
-      - name: Wait for Frontend LoadBalancer IP
+      - name: Wait for Public Service LoadBalancer IPs
         run: |
-          echo "Waiting for Frontend LoadBalancer external IP..."
-          FRONTEND_SVC="frontend"
-          FRONTEND_NS="3-tier-app-fitcart"
-          if [ -z "$FRONTEND_NS" ]; then
-            FRONTEND_NS="${{ env.NAMESPACE }}"
+          
+          
+          echo "Waiting for LoadBalancer external IP for service simplewebapp..."
+          SVC_NAME="simplewebapp"
+          SVC_NS="simplewebapp"
+          if [ -z "$SVC_NS" ]; then
+            SVC_NS="${{ env.NAMESPACE }}"
           fi
-          if [ -z "$FRONTEND_SVC" ]; then
-            echo "No frontend service found. Skipping LoadBalancer IP wait."
-          else
-            IP=""
-            for i in {1..30}; do
-              IP=$(kubectl get svc $FRONTEND_SVC -n $FRONTEND_NS -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)
-              if [ -z "$IP" ]; then
-                IP=$(kubectl get svc $FRONTEND_SVC -n $FRONTEND_NS -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null || true)
-              fi
-              if [ ! -z "$IP" ]; then
-                echo "Frontend LoadBalancer IP/Hostname assigned: $IP"
-                break
-              fi
-              echo "Waiting for IP assignment (attempt $i/30)..."
-              sleep 10
-            done
+          IP=""
+          for i in {1..30}; do
+            IP=$(kubectl get svc "$SVC_NAME" -n "$SVC_NS" -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)
             if [ -z "$IP" ]; then
-              echo "Error: Frontend LoadBalancer IP assignment timed out."
-              kubectl describe svc $FRONTEND_SVC -n $FRONTEND_NS
-              exit 1
+              IP=$(kubectl get svc "$SVC_NAME" -n "$SVC_NS" -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null || true)
             fi
+            if [ -n "$IP" ]; then
+              echo "LoadBalancer IP/Hostname assigned for $SVC_NAME: $IP"
+              break
+            fi
+            echo "Waiting for IP assignment for $SVC_NAME (attempt $i/30)..."
+            sleep 10
+          done
+          if [ -z "$IP" ]; then
+            echo "Error: LoadBalancer IP assignment timed out for $SVC_NAME."
+            kubectl describe svc "$SVC_NAME" -n "$SVC_NS"
+            exit 1
           fi
+          
+          
 
-      - name: Retrieve Public IP & Report URL
+      - name: Retrieve Public IPs & Report URLs
         run: |
-          echo "Retrieving public IP/hostname from frontend service..."
-          FRONTEND_SVC="frontend"
-          FRONTEND_NS="3-tier-app-fitcart"
-          if [ -z "$FRONTEND_NS" ]; then
-            FRONTEND_NS="${{ env.NAMESPACE }}"
-          fi
-          if [ -z "$FRONTEND_SVC" ]; then
-             echo "URL=None" >> $GITHUB_ENV
-             echo "### ⚠️ Deployment Completed (No Frontend)" >> $GITHUB_STEP_SUMMARY
-             exit 0
-          fi
           
-          IP=$(kubectl get svc $FRONTEND_SVC -n $FRONTEND_NS -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)
-          if [ -z "$IP" ]; then
-            IP=$(kubectl get svc $FRONTEND_SVC -n $FRONTEND_NS -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null || true)
-          fi
+          FIRST_URL=""
+          ENDPOINTS_DATA="[]"
+          echo "### 🚀 Public Service Endpoints" >> $GITHUB_STEP_SUMMARY
           
+          SVC_NAME="simplewebapp"
+          SVC_NS="simplewebapp"
+          if [ -z "$SVC_NS" ]; then
+            SVC_NS="${{ env.NAMESPACE }}"
+          fi
+          IP=$(kubectl get svc "$SVC_NAME" -n "$SVC_NS" -o jsonpath='{.status.loadBalancer.ingress[0].ip}' 2>/dev/null || true)
           if [ -z "$IP" ]; then
-            echo "Warning: Frontend IP/Hostname was not assigned."
-            echo "URL=http://<pending-public-ip>" >> $GITHUB_ENV
-            echo "### ⚠️ Deployment Completed (IP Pending)" >> $GITHUB_STEP_SUMMARY
+            IP=$(kubectl get svc "$SVC_NAME" -n "$SVC_NS" -o jsonpath='{.status.loadBalancer.ingress[0].hostname}' 2>/dev/null || true)
+          fi
+          SVC_URL=""
+          if [ -z "$IP" ]; then
+            echo "Warning: IP/Hostname was not assigned for $SVC_NAME."
+            echo "- **$SVC_NAME**: pending" >> $GITHUB_STEP_SUMMARY
           else
-            URL="http://$IP"
-            echo "URL=$URL" >> $GITHUB_ENV
-            echo "### 🚀 Deployment Successfully Exposed!" >> $GITHUB_STEP_SUMMARY
-            echo "Your application is publicly reachable at: **[$URL]($URL)**" >> $GITHUB_STEP_SUMMARY
+            SVC_URL="http://$IP"
+            if [ -z "$FIRST_URL" ]; then
+              FIRST_URL="$SVC_URL"
+            fi
+            echo "- **$SVC_NAME**: [$SVC_URL]($SVC_URL)" >> $GITHUB_STEP_SUMMARY
           fi
-
+          ENDPOINTS_DATA=$(python3 -c 'import json, sys; arr = json.loads(sys.argv[1]); arr.append({"name": sys.argv[2], "service_name": sys.argv[2], "namespace": sys.argv[3], "url": sys.argv[4] or None, "exposure": sys.argv[5], "ports": json.loads(sys.argv[6])}); print(json.dumps(arr))' "$ENDPOINTS_DATA" "$SVC_NAME" "$SVC_NS" "$SVC_URL" "public" '[8080]')
+          
+          if [ -z "$FIRST_URL" ]; then
+            echo "URL=http://<pending-public-ip>" >> $GITHUB_ENV
+          else
+            echo "URL=$FIRST_URL" >> $GITHUB_ENV
+          fi
+          echo "ENDPOINTS_JSON=$ENDPOINTS_DATA" >> $GITHUB_ENV
+          
+      
       - name: Save Execution Outputs Directly to Database
         if: always()
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL || secrets.SUPABASE_DB_URL || secrets.AZURE_POSTGRES_URL }}
           JOB_ID: ${{ env.JOB_ID }}
           PROVIDER: "azure"
-          REGION: "eastus"
-          ENVIRONMENT: "production"
+          REGION: "westus"
+          ENVIRONMENT: "dev"
           NAMESPACE: ${{ env.NAMESPACE }}
-          PROJECT_NAME: "3-tier-app-fitcart"
+          PROJECT_NAME: "simplewebapp"
           DEPLOYMENT_STRATEGY: "rolling"
           COMMIT_SHA: ${{ github.sha }}
           RUN_ID: ${{ github.run_id }}
           JOB_STATUS: ${{ job.status }}
           PUBLIC_URL: ${{ env.URL }}
-          INFRA_OUTPUTS_JSON: '{"endpoints": [{"name": "backend", "is_frontend": false, "ports": [8080]},{"name": "frontend", "is_frontend": true, "ports": [80]}]}'
-          DB_CONFIG_JSON: '{"POSTGRES_DB": "post_377ffo", "POSTGRES_PASSWORD": "^7jp^!Y44nkOZWHBuhNJ%zOt", "POSTGRES_USER": "post_b3oeez"}'
+          ENDPOINTS_JSON: ${{ env.ENDPOINTS_JSON || '[]' }}
+          INFRA_OUTPUTS_JSON: '{"endpoints": [{"name": "simplewebapp", "exposure": "public", "is_frontend": false, "ports": [8080]}], "datastores": []}'
+          DB_CONFIG_JSON: '{}'
         run: |
           echo "Saving deployment execution outputs directly to database via DATABASE_URL..."
           if [ -z "$DATABASE_URL" ]; then
@@ -214,4 +222,4 @@ jobs:
         if: failure()
         run: |
           echo "Deployment failed! Cleaning up resources to avoid inherited failures..."
-          helm uninstall 3-tier-app-fitcart -n ${{ env.NAMESPACE }} || true
+          helm uninstall simplewebapp -n ${{ env.NAMESPACE }} || true

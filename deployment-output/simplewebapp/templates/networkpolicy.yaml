@@ -1,0 +1,105 @@
+# ============================================================
+# Network Policies (Graph-Driven Zero-Trust Architecture)
+# ============================================================
+
+# ── 1. Baseline Zero-Trust Default Deny ─────────────────────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: simplewebapp
+  labels:
+    app.kubernetes.io/name: simplewebapp
+    app.kubernetes.io/managed-by: daas
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# ── 2. Allow CoreDNS Egress (All Pods -> kube-system:53) ────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-coredns-egress
+  namespace: simplewebapp
+  labels:
+    app.kubernetes.io/name: simplewebapp
+    app.kubernetes.io/managed-by: daas
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+
+---
+# ── Compute Service Policy: simplewebapp ──────────────────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: simplewebapp-network-policy
+  namespace: simplewebapp
+  labels:
+    app.kubernetes.io/name: simplewebapp
+    app.kubernetes.io/managed-by: daas
+spec:
+  podSelector:
+    matchLabels:
+      app: simplewebapp
+  policyTypes:
+    - Ingress
+    - Egress
+
+  ingress:
+
+    - from:
+        - namespaceSelector: {}
+      ports:
+
+        - protocol: TCP
+          port: 8080
+
+
+
+
+    - from:
+        - ipBlock:
+            cidr: 168.63.129.16/32
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+
+        - protocol: TCP
+          port: 8080
+
+
+
+  egress:
+
+
+
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

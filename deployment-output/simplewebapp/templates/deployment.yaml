@@ -1,0 +1,80 @@
+# Standard Rolling Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.services.simplewebapp.serviceName | default "simplewebapp" }}
+  namespace: {{ .Values.services.simplewebapp.namespace | default .Release.Namespace }}
+  labels:
+    app: simplewebapp
+spec:
+  replicas: {{ .Values.services.simplewebapp.replicaCount | default 1 }}
+  selector:
+    matchLabels:
+      app: simplewebapp
+  template:
+    metadata:
+      labels:
+        app: simplewebapp
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "simplewebapp.name" .)) }}
+      {{- if gt (len .Values.imagePullSecrets) 0 }}
+      imagePullSecrets:
+        {{- range $secretName := .Values.imagePullSecrets }}
+        - name: {{ $secretName }}
+        {{- end }}
+      {{- else }}
+      imagePullSecrets:
+        - name: acr-pull-secret
+      {{- end }}
+      containers:
+        - name: simplewebapp
+          image: "{{ .Values.services.simplewebapp.image.repository }}:{{ .Values.services.simplewebapp.image.tag }}"
+          imagePullPolicy: "{{ .Values.services.simplewebapp.image.pullPolicy }}"
+          
+          ports:
+            
+            - containerPort: {{ .Values.services.simplewebapp.containerPort | default 8080 }}
+              name: http
+            
+          
+          
+          resources:
+            requests:
+              cpu: "{{ .Values.services.simplewebapp.resources.requests.cpu | default "500m" }}"
+              memory: "{{ .Values.services.simplewebapp.resources.requests.memory | default "512Mi" }}"
+            limits:
+              cpu: "{{ .Values.services.simplewebapp.resources.limits.cpu | default "1000m" }}"
+              memory: "{{ .Values.services.simplewebapp.resources.limits.memory | default "1Gi" }}"
+          {{- if .Values.global.secretProviderClass }}
+          volumeMounts:
+            - name: secrets-store-inline
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+          {{- end }}
+      {{- if .Values.global.secretProviderClass }}
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.global.secretProviderClass | quote }}
+      {{- end }}
+      {{- $svcNodeSelector := index .Values.services "simplewebapp" "nodeSelector" }}
+      {{- if or $svcNodeSelector .Values.nodeSelector }}
+      nodeSelector:
+        {{- if $svcNodeSelector }}
+        {{- toYaml $svcNodeSelector | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      {{- $svcTolerations := index .Values.services "simplewebapp" "tolerations" }}
+      {{- if or $svcTolerations .Values.tolerations }}
+      tolerations:
+        {{- if $svcTolerations }}
+        {{- toYaml $svcTolerations | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.tolerations | nindent 8 }}
+        {{- end }}
+      {{- end }}

@@ -1,4 +1,4 @@
-# DaaS CI Dispatch: 678f9294-003e-449a-a6ae-61ad074f1403 @ 2026-12-01T08:39:09Z
+# DaaS CI Dispatch: c355f0a1-576c-4894-b0e2-bc7e392a71ad @ 2026-12-01T09:56:04Z
 name: CI Security Scan and Container Build
 
 on:
@@ -12,7 +12,7 @@ on:
       job_id:
         description: "DaaS Job ID"
         required: true
-        default: "678f9294-003e-449a-a6ae-61ad074f1403"
+        default: "c355f0a1-576c-4894-b0e2-bc7e392a71ad"
 
 permissions:
   id-token: write
@@ -21,11 +21,11 @@ permissions:
 
 env:
   REGISTRY: ${{ secrets.ACR_NAME != '' && format('{0}.azurecr.io', secrets.ACR_NAME) || vars.ACR_NAME != '' && format('{0}.azurecr.io', vars.ACR_NAME) || '' }}
-  NAMESPACE: simplewebapp
-  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/678f9294-003e-449a-a6ae-61ad074f1403/source.zip?se=2026-12-01T09%3A39%3A09Z&sp=r&sv=2026-06-06&sr=b&sig=5AAO6094l6obkNwuBK72hkkQ7BYABrO7iZQkO7Gvnq4%3D"
-  JOB_ID: ${{ inputs.job_id || '678f9294-003e-449a-a6ae-61ad074f1403' }}
+  NAMESPACE: e-commerce
+  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/c355f0a1-576c-4894-b0e2-bc7e392a71ad/source.zip?se=2026-12-01T10%3A56%3A04Z&sp=r&sv=2026-06-06&sr=b&sig=CRDjyc4sdtNfq8xjIb5brzeD4KuO5AXjJ65Btp2Jvv0%3D"
+  JOB_ID: ${{ inputs.job_id || 'c355f0a1-576c-4894-b0e2-bc7e392a71ad' }}
   AZURE_SECURITY_REPORTS_CONTAINER: "security-reports"
-  PROJECT_PREFIX: "678F9294_003E_449A_A6AE_61AD074F1403"
+  PROJECT_PREFIX: "C355F0A1_576C_4894_B0E2_BC7E392A71AD"
 
 jobs:
   ci-security-and-build:
@@ -168,7 +168,7 @@ jobs:
           args: >
             
             
-            -Dsonar.projectKey=daas-678f9294-003e-449a-a6ae-61ad074f1403
+            -Dsonar.projectKey=daas-c355f0a1-576c-4894-b0e2-bc7e392a71ad
             -Dsonar.sources=${{ env.SONAR_SOURCES || '.' }}
             -Dsonar.exclusions=**/*.tf,deployment-output/**,.github/**
             -Dsonar.scm.exclusions.disabled=true
@@ -183,30 +183,405 @@ jobs:
           password: ${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }}
 
       
-      - name: Build simplewebapp container image
+      - name: Build loki container image
         uses: docker/build-push-action@v5
         with:
-          context: ./app/simplewebapp
-          file: ./app/simplewebapp/Dockerfile
+          context: ./app/.
+          file: ./app/Dockerfile
           push: false
           load: true
-          tags: ${{ env.REGISTRY }}/simplewebapp:sha-678f9294
+          tags: ${{ env.REGISTRY }}/loki:sha-c355f0a1
           
           
           
 
-      - name: Run Trivy Image Scan for simplewebapp (JSON & Summary)
+      - name: Run Trivy Image Scan for loki (JSON & Summary)
         continue-on-error: true
         run: |
           mkdir -p security-reports
-          echo "Executing Trivy container image scan for simplewebapp..."
-          trivy image --format json --output security-reports/image-simplewebapp.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/simplewebapp:sha-678f9294 || true
-          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/simplewebapp:sha-678f9294 || true
+          echo "Executing Trivy container image scan for loki..."
+          trivy image --format json --output security-reports/image-loki.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/loki:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/loki:sha-c355f0a1 || true
           sudo chmod -R 777 security-reports || true
 
-      - name: Push simplewebapp image
+      - name: Push loki image
         run: |
-          docker push ${{ env.REGISTRY }}/simplewebapp:sha-678f9294
+          docker push ${{ env.REGISTRY }}/loki:sha-c355f0a1
+      
+      - name: Build alloy container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/.
+          file: ./app/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/alloy:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for alloy (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for alloy..."
+          trivy image --format json --output security-reports/image-alloy.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/alloy:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/alloy:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push alloy image
+        run: |
+          docker push ${{ env.REGISTRY }}/alloy:sha-c355f0a1
+      
+      - name: Build kafka container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/.
+          file: ./app/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/kafka:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for kafka (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for kafka..."
+          trivy image --format json --output security-reports/image-kafka.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/kafka:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/kafka:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push kafka image
+        run: |
+          docker push ${{ env.REGISTRY }}/kafka:sha-c355f0a1
+      
+      - name: Build redis container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/.
+          file: ./app/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/redis:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for redis (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for redis..."
+          trivy image --format json --output security-reports/image-redis.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/redis:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/redis:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push redis image
+        run: |
+          docker push ${{ env.REGISTRY }}/redis:sha-c355f0a1
+      
+      - name: Build tempo container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/.
+          file: ./app/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/tempo:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for tempo (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for tempo..."
+          trivy image --format json --output security-reports/image-tempo.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/tempo:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/tempo:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push tempo image
+        run: |
+          docker push ${{ env.REGISTRY }}/tempo:sha-c355f0a1
+      
+      - name: Build grafana container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/.
+          file: ./app/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/grafana:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for grafana (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for grafana..."
+          trivy image --format json --output security-reports/image-grafana.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/grafana:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/grafana:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push grafana image
+        run: |
+          docker push ${{ env.REGISTRY }}/grafana:sha-c355f0a1
+      
+      - name: Build frontend container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/./frontend
+          file: ./app/./frontend/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/frontend:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for frontend (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for frontend..."
+          trivy image --format json --output security-reports/image-frontend.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/frontend:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/frontend:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push frontend image
+        run: |
+          docker push ${{ env.REGISTRY }}/frontend:sha-c355f0a1
+      
+      - name: Build keycloak container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/.
+          file: ./app/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/keycloak:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for keycloak (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for keycloak..."
+          trivy image --format json --output security-reports/image-keycloak.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/keycloak:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/keycloak:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push keycloak image
+        run: |
+          docker push ${{ env.REGISTRY }}/keycloak:sha-c355f0a1
+      
+      - name: Build postgres container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/.
+          file: ./app/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/postgres:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for postgres (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for postgres..."
+          trivy image --format json --output security-reports/image-postgres.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/postgres:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/postgres:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push postgres image
+        run: |
+          docker push ${{ env.REGISTRY }}/postgres:sha-c355f0a1
+      
+      - name: Build sonarqube container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/.
+          file: ./app/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/sonarqube:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for sonarqube (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for sonarqube..."
+          trivy image --format json --output security-reports/image-sonarqube.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/sonarqube:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/sonarqube:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push sonarqube image
+        run: |
+          docker push ${{ env.REGISTRY }}/sonarqube:sha-c355f0a1
+      
+      - name: Build prometheus container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/.
+          file: ./app/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/prometheus:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for prometheus (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for prometheus..."
+          trivy image --format json --output security-reports/image-prometheus.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/prometheus:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/prometheus:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push prometheus image
+        run: |
+          docker push ${{ env.REGISTRY }}/prometheus:sha-c355f0a1
+      
+      - name: Build api-gateway container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/./api-gateway
+          file: ./app/./api-gateway/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/api-gateway:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for api-gateway (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for api-gateway..."
+          trivy image --format json --output security-reports/image-api-gateway.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/api-gateway:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/api-gateway:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push api-gateway image
+        run: |
+          docker push ${{ env.REGISTRY }}/api-gateway:sha-c355f0a1
+      
+      - name: Build user-service container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/./backend/user-service
+          file: ./app/./backend/user-service/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/user-service:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for user-service (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for user-service..."
+          trivy image --format json --output security-reports/image-user-service.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/user-service:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/user-service:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push user-service image
+        run: |
+          docker push ${{ env.REGISTRY }}/user-service:sha-c355f0a1
+      
+      - name: Build order-service container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/./backend/order-service
+          file: ./app/./backend/order-service/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/order-service:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for order-service (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for order-service..."
+          trivy image --format json --output security-reports/image-order-service.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/order-service:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/order-service:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push order-service image
+        run: |
+          docker push ${{ env.REGISTRY }}/order-service:sha-c355f0a1
+      
+      - name: Build payment-service container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/./backend/payment-service
+          file: ./app/./backend/payment-service/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/payment-service:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for payment-service (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for payment-service..."
+          trivy image --format json --output security-reports/image-payment-service.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/payment-service:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/payment-service:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push payment-service image
+        run: |
+          docker push ${{ env.REGISTRY }}/payment-service:sha-c355f0a1
+      
+      - name: Build product-service container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/./backend/product-service
+          file: ./app/./backend/product-service/Dockerfile
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/product-service:sha-c355f0a1
+          
+          
+          
+
+      - name: Run Trivy Image Scan for product-service (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for product-service..."
+          trivy image --format json --output security-reports/image-product-service.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/product-service:sha-c355f0a1 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/product-service:sha-c355f0a1 || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push product-service image
+        run: |
+          docker push ${{ env.REGISTRY }}/product-service:sha-c355f0a1
       
 
       - name: Upload Security Reports to Azure Blob Storage

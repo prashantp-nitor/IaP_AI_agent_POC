@@ -27,4 +27,12 @@ spec:
                 port:
                   number: {{ .Values.services.frontend.containerPort | default 80 }}
           
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Values.services.api-gateway.serviceName | default "api-gateway" }}
+                port:
+                  number: {{ .Values.services.api-gateway.containerPort | default 8080 }}
+          
 {{- end }}

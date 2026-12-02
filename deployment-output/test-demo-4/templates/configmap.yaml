@@ -2,13 +2,222 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: frontend-config
-  namespace: {{ .Values.global.namespace | default .Release.Namespace }}
+  namespace: {{ .Release.Namespace }}
   labels:
     app: frontend
 data:
   
-  REACT_APP_API_URL: "http://backend:8080"
+  API_GATEWAY_URL: ""
   
-  API_URL: "http://backend:8080"
+  NGINX_IMAGE: ""
   
-  BACKEND_URL: "http://backend:8080"
+  NODE_IMAGE: ""
+  
+  VITE_API_BASE_URL: ""
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-gateway-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: api-gateway
+data:
+  
+  CORS_ALLOWED_ORIGINS: ""
+  
+  GATEWAY_BURST: ""
+  
+  GATEWAY_LOGIN_BURST: ""
+  
+  GATEWAY_LOGIN_RATE: ""
+  
+  GATEWAY_RATE: ""
+  
+  GATEWAY_TRUSTED_PROXY_HOPS: ""
+  
+  JWT_ISSUER: ""
+  
+  JWT_JWK_SET_URI: ""
+  
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: ""
+  
+  MAVEN_IMAGE: ""
+  
+  ORDER_SERVICE_URL: ""
+  
+  OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ""
+  
+  PAYMENT_SERVICE_URL: ""
+  
+  PRODUCT_SERVICE_URL: ""
+  
+  REDIS_HOST: ""
+  
+  REDIS_PORT: ""
+  
+  RUNTIME_IMAGE: ""
+  
+  SERVER_PORT: ""
+  
+  TRACING_EXPORT_ENABLED: ""
+  
+  TRACING_SAMPLE_PROBABILITY: ""
+  
+  USER_SERVICE_URL: ""
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: user-service-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: user-service
+data:
+  
+  DB_URL: ""
+  
+  DB_USERNAME: ""
+  
+  JWT_ISSUER: ""
+  
+  JWT_JWK_SET_URI: ""
+  
+  JWT_LOCAL_ISSUER: ""
+  
+  JWT_TTL: ""
+  
+  KAFKA_BOOTSTRAP_SERVERS: ""
+  
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: ""
+  
+  MAVEN_IMAGE: ""
+  
+  RUNTIME_IMAGE: ""
+  
+  SEED_DATA_LOCATION: ""
+  
+  SERVER_PORT: ""
+  
+  USER_JIT_PROVISIONING: ""
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: order-service-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: order-service
+data:
+  
+  DB_URL: ""
+  
+  DB_USERNAME: ""
+  
+  JWT_ISSUER: ""
+  
+  JWT_JWK_SET_URI: ""
+  
+  KAFKA_BOOTSTRAP_SERVERS: ""
+  
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: ""
+  
+  MAVEN_IMAGE: ""
+  
+  ORDER_EXPIRY_SWEEP_INTERVAL_MS: ""
+  
+  ORDER_FREE_SHIPPING_THRESHOLD: ""
+  
+  ORDER_PAYMENT_TIMEOUT: ""
+  
+  ORDER_SHIPPING_FEE: ""
+  
+  PAYMENT_SIMULATION_ENABLED: ""
+  
+  PRODUCT_CONNECT_TIMEOUT: ""
+  
+  PRODUCT_READ_TIMEOUT: ""
+  
+  PRODUCT_SERVICE_URL: ""
+  
+  RUNTIME_IMAGE: ""
+  
+  SEED_DATA_LOCATION: ""
+  
+  SERVER_PORT: ""
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payment-service-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: payment-service
+data:
+  
+  DB_URL: ""
+  
+  DB_USERNAME: ""
+  
+  JWT_ISSUER: ""
+  
+  JWT_JWK_SET_URI: ""
+  
+  KAFKA_BOOTSTRAP_SERVERS: ""
+  
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: ""
+  
+  MAVEN_IMAGE: ""
+  
+  MOCK_GATEWAY_CALLBACK_DELAY: ""
+  
+  MOCK_GATEWAY_TIMEOUT_DELAY: ""
+  
+  PAYMENT_GATEWAY_MAX_ATTEMPTS: ""
+  
+  PAYMENT_GATEWAY_RETRY_DELAY: ""
+  
+  PAYMENT_SIMULATION_ENABLED: ""
+  
+  RUNTIME_IMAGE: ""
+  
+  SEED_DATA_LOCATION: ""
+  
+  SERVER_PORT: ""
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: product-service-config
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: product-service
+data:
+  
+  CACHE_TYPE: ""
+  
+  DB_URL: ""
+  
+  DB_USERNAME: ""
+  
+  JWT_ISSUER: ""
+  
+  JWT_JWK_SET_URI: ""
+  
+  KAFKA_BOOTSTRAP_SERVERS: ""
+  
+  LOGGING_STRUCTURED_FORMAT_CONSOLE: ""
+  
+  MAVEN_IMAGE: ""
+  
+  PRODUCT_CACHE_TTL: ""
+  
+  REDIS_HOST: ""
+  
+  REDIS_PORT: ""
+  
+  RUNTIME_IMAGE: ""
+  
+  SEED_DATA_LOCATION: ""
+  
+  SERVER_PORT: ""

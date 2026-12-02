@@ -1,25 +1,6 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Values.services.backend.serviceName | default "backend" }}
-  namespace: {{ .Values.services.backend.namespace | default .Release.Namespace }}
-  labels:
-    app: backend
-spec:
-  type: {{ .Values.services.backend.serviceType | default "ClusterIP" }}
-  ports:
-    
-    - port: {{ index .Values.services.backend.ports 0 | default 8080 }}
-      targetPort: {{ .Values.services.backend.containerPort | default 8080 }}
-      protocol: TCP
-      name: http
-    
-  selector:
-    app: backend
----
-apiVersion: v1
-kind: Service
-metadata:
   name: {{ .Values.services.frontend.serviceName | default "frontend" }}
   namespace: {{ .Values.services.frontend.namespace | default .Release.Namespace }}
   labels:
@@ -33,5 +14,125 @@ spec:
       protocol: TCP
       name: http
     
+    - port: {{ index .Values.services.frontend.ports 1 | default 8080 }}
+      targetPort: {{ .Values.services.frontend.containerPort | default 8080 }}
+      protocol: TCP
+      name: port-8080
+    
   selector:
     app: frontend
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.services.api-gateway.serviceName | default "api-gateway" }}
+  namespace: {{ .Values.services.api-gateway.namespace | default .Release.Namespace }}
+  labels:
+    app: backend
+spec:
+  type: {{ .Values.services.api-gateway.serviceType | default "ClusterIP" }}
+  ports:
+    
+    - port: {{ index .Values.services.api-gateway.ports 0 | default 8080 }}
+      targetPort: {{ .Values.services.api-gateway.containerPort | default 8080 }}
+      protocol: TCP
+      name: http
+    
+  selector:
+    app: backend
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.services.user-service.serviceName | default "user-service" }}
+  namespace: {{ .Values.services.user-service.namespace | default .Release.Namespace }}
+  labels:
+    app: backend
+spec:
+  type: {{ .Values.services.user-service.serviceType | default "ClusterIP" }}
+  ports:
+    
+    - port: {{ index .Values.services.user-service.ports 0 | default 8080 }}
+      targetPort: {{ .Values.services.user-service.containerPort | default 8080 }}
+      protocol: TCP
+      name: http
+    
+    - port: {{ index .Values.services.user-service.ports 1 | default 8081 }}
+      targetPort: {{ .Values.services.user-service.containerPort | default 8081 }}
+      protocol: TCP
+      name: port-8081
+    
+  selector:
+    app: backend
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.services.order-service.serviceName | default "order-service" }}
+  namespace: {{ .Values.services.order-service.namespace | default .Release.Namespace }}
+  labels:
+    app: backend
+spec:
+  type: {{ .Values.services.order-service.serviceType | default "ClusterIP" }}
+  ports:
+    
+    - port: {{ index .Values.services.order-service.ports 0 | default 8080 }}
+      targetPort: {{ .Values.services.order-service.containerPort | default 8080 }}
+      protocol: TCP
+      name: http
+    
+    - port: {{ index .Values.services.order-service.ports 1 | default 8083 }}
+      targetPort: {{ .Values.services.order-service.containerPort | default 8083 }}
+      protocol: TCP
+      name: port-8083
+    
+  selector:
+    app: backend
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.services.payment-service.serviceName | default "payment-service" }}
+  namespace: {{ .Values.services.payment-service.namespace | default .Release.Namespace }}
+  labels:
+    app: backend
+spec:
+  type: {{ .Values.services.payment-service.serviceType | default "ClusterIP" }}
+  ports:
+    
+    - port: {{ index .Values.services.payment-service.ports 0 | default 8080 }}
+      targetPort: {{ .Values.services.payment-service.containerPort | default 8080 }}
+      protocol: TCP
+      name: http
+    
+    - port: {{ index .Values.services.payment-service.ports 1 | default 8084 }}
+      targetPort: {{ .Values.services.payment-service.containerPort | default 8084 }}
+      protocol: TCP
+      name: port-8084
+    
+  selector:
+    app: backend
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.services.product-service.serviceName | default "product-service" }}
+  namespace: {{ .Values.services.product-service.namespace | default .Release.Namespace }}
+  labels:
+    app: backend
+spec:
+  type: {{ .Values.services.product-service.serviceType | default "ClusterIP" }}
+  ports:
+    
+    - port: {{ index .Values.services.product-service.ports 0 | default 8080 }}
+      targetPort: {{ .Values.services.product-service.containerPort | default 8080 }}
+      protocol: TCP
+      name: http
+    
+    - port: {{ index .Values.services.product-service.ports 1 | default 8082 }}
+      targetPort: {{ .Values.services.product-service.containerPort | default 8082 }}
+      protocol: TCP
+      name: port-8082
+    
+  selector:
+    app: backend

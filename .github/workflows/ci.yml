@@ -1,4 +1,4 @@
-# DaaS CI Dispatch: 9bd799eb-45ee-4eb0-8e08-0074dc53bac8 @ 2026-12-02T09:14:36Z
+# DaaS CI Dispatch: 9bd799eb-45ee-4eb0-8e08-0074dc53bac8 @ 2026-12-02T09:42:24Z
 name: CI Security Scan and Container Build
 
 on:
@@ -22,7 +22,7 @@ permissions:
 env:
   REGISTRY: ${{ secrets.ACR_NAME != '' && format('{0}.azurecr.io', secrets.ACR_NAME) || vars.ACR_NAME != '' && format('{0}.azurecr.io', vars.ACR_NAME) || '' }}
   NAMESPACE: twoservice-91
-  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/9bd799eb-45ee-4eb0-8e08-0074dc53bac8/source.zip?se=2026-12-02T10%3A14%3A36Z&sp=r&sv=2026-06-06&sr=b&sig=rqwPv5aDlKkWvxK28urGmaHDSC0HZTpznf4CjwdF5Vs%3D"
+  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/9bd799eb-45ee-4eb0-8e08-0074dc53bac8/source.zip?se=2026-12-02T10%3A42%3A23Z&sp=r&sv=2026-06-06&sr=b&sig=6CF0p6i22Nv4JQGvfBYQGjxtgf9DgdXgGpfOcMVbQnQ%3D"
   JOB_ID: ${{ inputs.job_id || '9bd799eb-45ee-4eb0-8e08-0074dc53bac8' }}
   AZURE_SECURITY_REPORTS_CONTAINER: "security-reports"
   PROJECT_PREFIX: "9BD799EB_45EE_4EB0_8E08_0074DC53BAC8"
@@ -111,10 +111,10 @@ jobs:
             ORG_VAR="${PREFIX}_SONAR_ORGANIZATION"
             KEY_VAR="${PREFIX}_SONAR_PROJECT_KEY"
 
-            TOKEN_VAL="$(eval "echo \${$TOKEN_VAR:-}")"
-            HOST_VAL="$(eval "echo \${$HOST_VAR:-}")"
-            ORG_VAL="$(eval "echo \${$ORG_VAR:-}")"
-            KEY_VAL="$(eval "echo \${$KEY_VAR:-}")"
+            TOKEN_VAL="$(printenv "$TOKEN_VAR" 2>/dev/null || true)"
+            HOST_VAL="$(printenv "$HOST_VAR" 2>/dev/null || true)"
+            ORG_VAL="$(printenv "$ORG_VAR" 2>/dev/null || true)"
+            KEY_VAL="$(printenv "$KEY_VAR" 2>/dev/null || true)"
 
             if [ -n "$TOKEN_VAL" ] && [ -z "${SONAR_TOKEN:-}" ]; then
               echo "SONAR_TOKEN=$TOKEN_VAL" >> $GITHUB_ENV
@@ -136,7 +136,7 @@ jobs:
 
           if [ -z "${SONAR_TOKEN:-}" ] && [ -n "$CLEAN_JOB_ID" ] && [ "$CLEAN_JOB_ID" != "$PREFIX" ]; then
             JOB_TOKEN_VAR="${CLEAN_JOB_ID}_SONAR_TOKEN"
-            JOB_TOKEN_VAL="$(eval "echo \${$JOB_TOKEN_VAR:-}")"
+            JOB_TOKEN_VAL="$(printenv "$JOB_TOKEN_VAR" 2>/dev/null || true)"
             if [ -n "$JOB_TOKEN_VAL" ]; then
               echo "SONAR_TOKEN=$JOB_TOKEN_VAL" >> $GITHUB_ENV
               SONAR_TOKEN="$JOB_TOKEN_VAL"
@@ -144,7 +144,7 @@ jobs:
           fi
           if [ -z "$SONAR_HOST_URL" ] && [ -n "$CLEAN_JOB_ID" ] && [ "$CLEAN_JOB_ID" != "$PREFIX" ]; then
             JOB_HOST_VAR="${CLEAN_JOB_ID}_SONAR_HOST_URL"
-            JOB_HOST_VAL="$(eval "echo \${$JOB_HOST_VAR:-}")"
+            JOB_HOST_VAL="$(printenv "$JOB_HOST_VAR" 2>/dev/null || true)"
             if [ -n "$JOB_HOST_VAL" ]; then
               echo "SONAR_HOST_URL=$JOB_HOST_VAL" >> $GITHUB_ENV
               SONAR_HOST_URL="$JOB_HOST_VAL"

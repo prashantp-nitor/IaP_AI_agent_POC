@@ -1,0 +1,30 @@
+{
+  "redis_name": "twoservice-90-redis",
+  "region": "eastus",
+  "resource_group": "AZET-RG-Daas-Platform",
+  "subnet_name": "db-subnet",
+  "sku_name": "C1",
+  "tier": "Basic",
+  "capacity": 1,
+  "type": "cache",
+  "redisName": "twoservice-90-redis",
+  "subnetName": "db-subnet",
+  "capacityGb": 1,
+  "field_values": {
+    "redis_name": "twoservice-90-redis",
+    "subnet_name": "db-subnet",
+    "sku_name": "Basic",
+    "tier": "Basic",
+    "capacity": 1
+  },
+  "tags": {
+    "ManagedBy": "IAAP",
+    "environment": "prod",
+    "owner": "user@company.com",
+    "project": "twoservice-90",
+    "job_id": "1a9e3271-78e7-4803-b03c-e5d52399d053",
+    "project_folder": "twoservice-90-1a9e32"
+  },
+  "_provider": "azure",
+  "_resource_type": "redis_cache"
+}

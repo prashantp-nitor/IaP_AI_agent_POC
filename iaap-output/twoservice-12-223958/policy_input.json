@@ -1,0 +1,19 @@
+{
+  "redis_name": "twoservice-12-redis",
+  "region": "westus",
+  "resource_group": "AZET-RG-Daas-Platform",
+  "subnet_name": "db-subnet",
+  "capacity": 1,
+  "sku_name": "C1",
+  "tier": "Basic",
+  "tags": {
+    "ManagedBy": "IAAP",
+    "environment": "prod",
+    "owner": "user@company.com",
+    "project": "twoservice-12",
+    "job_id": "22395869-4321-4cc4-95d0-6a35a9c8a5ed",
+    "project_folder": "twoservice-12-223958"
+  },
+  "_provider": "azure",
+  "_resource_type": "redis_cache"
+}

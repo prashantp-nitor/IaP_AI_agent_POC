@@ -1,0 +1,138 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ index .Values.services "frontend" "serviceName" | default "frontend" }}
+  namespace: {{ index .Values.services "frontend" "namespace" | default .Release.Namespace }}
+  labels:
+    app: frontend
+spec:
+  type: {{ index .Values.services "frontend" "serviceType" | default "LoadBalancer" }}
+  ports:
+    
+    - port: {{ index .Values.services "frontend" "ports" 0 | default 80 }}
+      targetPort: {{ index .Values.services "frontend" "containerPort" | default 80 }}
+      protocol: TCP
+      name: http
+    
+    - port: {{ index .Values.services "frontend" "ports" 1 | default 8080 }}
+      targetPort: {{ index .Values.services "frontend" "containerPort" | default 8080 }}
+      protocol: TCP
+      name: port-8080
+    
+  selector:
+    app: frontend
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ index .Values.services "api-gateway" "serviceName" | default "api-gateway" }}
+  namespace: {{ index .Values.services "api-gateway" "namespace" | default .Release.Namespace }}
+  labels:
+    app: api-gateway
+spec:
+  type: {{ index .Values.services "api-gateway" "serviceType" | default "ClusterIP" }}
+  ports:
+    
+    - port: {{ index .Values.services "api-gateway" "ports" 0 | default 8080 }}
+      targetPort: {{ index .Values.services "api-gateway" "containerPort" | default 8080 }}
+      protocol: TCP
+      name: http
+    
+  selector:
+    app: api-gateway
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ index .Values.services "user-service" "serviceName" | default "user-service" }}
+  namespace: {{ index .Values.services "user-service" "namespace" | default .Release.Namespace }}
+  labels:
+    app: user-service
+spec:
+  type: {{ index .Values.services "user-service" "serviceType" | default "ClusterIP" }}
+  ports:
+    
+    - port: {{ index .Values.services "user-service" "ports" 0 | default 8080 }}
+      targetPort: {{ index .Values.services "user-service" "containerPort" | default 8080 }}
+      protocol: TCP
+      name: http
+    
+    - port: {{ index .Values.services "user-service" "ports" 1 | default 8081 }}
+      targetPort: {{ index .Values.services "user-service" "containerPort" | default 8081 }}
+      protocol: TCP
+      name: port-8081
+    
+  selector:
+    app: user-service
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ index .Values.services "order-service" "serviceName" | default "order-service" }}
+  namespace: {{ index .Values.services "order-service" "namespace" | default .Release.Namespace }}
+  labels:
+    app: order-service
+spec:
+  type: {{ index .Values.services "order-service" "serviceType" | default "ClusterIP" }}
+  ports:
+    
+    - port: {{ index .Values.services "order-service" "ports" 0 | default 8080 }}
+      targetPort: {{ index .Values.services "order-service" "containerPort" | default 8080 }}
+      protocol: TCP
+      name: http
+    
+    - port: {{ index .Values.services "order-service" "ports" 1 | default 8083 }}
+      targetPort: {{ index .Values.services "order-service" "containerPort" | default 8083 }}
+      protocol: TCP
+      name: port-8083
+    
+  selector:
+    app: order-service
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ index .Values.services "payment-service" "serviceName" | default "payment-service" }}
+  namespace: {{ index .Values.services "payment-service" "namespace" | default .Release.Namespace }}
+  labels:
+    app: payment-service
+spec:
+  type: {{ index .Values.services "payment-service" "serviceType" | default "ClusterIP" }}
+  ports:
+    
+    - port: {{ index .Values.services "payment-service" "ports" 0 | default 8080 }}
+      targetPort: {{ index .Values.services "payment-service" "containerPort" | default 8080 }}
+      protocol: TCP
+      name: http
+    
+    - port: {{ index .Values.services "payment-service" "ports" 1 | default 8084 }}
+      targetPort: {{ index .Values.services "payment-service" "containerPort" | default 8084 }}
+      protocol: TCP
+      name: port-8084
+    
+  selector:
+    app: payment-service
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ index .Values.services "product-service" "serviceName" | default "product-service" }}
+  namespace: {{ index .Values.services "product-service" "namespace" | default .Release.Namespace }}
+  labels:
+    app: product-service
+spec:
+  type: {{ index .Values.services "product-service" "serviceType" | default "ClusterIP" }}
+  ports:
+    
+    - port: {{ index .Values.services "product-service" "ports" 0 | default 8080 }}
+      targetPort: {{ index .Values.services "product-service" "containerPort" | default 8080 }}
+      protocol: TCP
+      name: http
+    
+    - port: {{ index .Values.services "product-service" "ports" 1 | default 8082 }}
+      targetPort: {{ index .Values.services "product-service" "containerPort" | default 8082 }}
+      protocol: TCP
+      name: port-8082
+    
+  selector:
+    app: product-service

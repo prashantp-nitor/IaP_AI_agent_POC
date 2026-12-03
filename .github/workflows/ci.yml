@@ -1,4 +1,4 @@
-# DaaS CI Dispatch: b1026aeb-350a-49da-865f-b4745efea2da @ 2026-12-03T14:12:38Z
+# DaaS CI Dispatch: 001d335c-041d-43e7-96f9-006d8919901b @ 2026-12-03T16:11:22Z
 name: CI Security Scan and Container Build
 
 on:
@@ -12,7 +12,7 @@ on:
       job_id:
         description: "DaaS Job ID"
         required: true
-        default: "b1026aeb-350a-49da-865f-b4745efea2da"
+        default: "001d335c-041d-43e7-96f9-006d8919901b"
 
 permissions:
   id-token: write
@@ -22,10 +22,10 @@ permissions:
 env:
   REGISTRY: testdemo4acr04ca12.azurecr.io
   NAMESPACE: test-demo-4
-  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/b1026aeb-350a-49da-865f-b4745efea2da/source.zip?se=2026-12-03T15%3A12%3A38Z&sp=r&sv=2026-06-06&sr=b&sig=0oqn/S93mdUJWIADUn2qnGz44UtBZk30tPpzMSfjdnQ%3D"
-  JOB_ID: ${{ inputs.job_id || 'b1026aeb-350a-49da-865f-b4745efea2da' }}
+  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/001d335c-041d-43e7-96f9-006d8919901b/source.zip?se=2026-12-03T17%3A11%3A21Z&sp=r&sv=2026-06-06&sr=b&sig=UIEXtDpDNUZxvBhU/Lf77KtHfKiUtd7xG9TTgwjMO90%3D"
+  JOB_ID: ${{ inputs.job_id || '001d335c-041d-43e7-96f9-006d8919901b' }}
   AZURE_SECURITY_REPORTS_CONTAINER: "security-reports"
-  PROJECT_PREFIX: "B1026AEB_350A_49DA_865F_B4745EFEA2DA"
+  PROJECT_PREFIX: "001D335C_041D_43E7_96F9_006D8919901B"
 
 jobs:
   ci-security-and-build:
@@ -168,7 +168,7 @@ jobs:
           args: >
             
             
-            -Dsonar.projectKey=daas-b1026aeb-350a-49da-865f-b4745efea2da
+            -Dsonar.projectKey=daas-001d335c-041d-43e7-96f9-006d8919901b
             -Dsonar.sources=${{ env.SONAR_SOURCES || '.' }}
             -Dsonar.exclusions=**/*.tf,deployment-output/**,.github/**
             -Dsonar.scm.exclusions.disabled=true
@@ -181,16 +181,19 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }}
           password: ${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }}
-
+      - name: Report skipped application service
+        env:
+          WARNING_MESSAGE: "Application service 'platform-common' skipped: no existing Dockerfile was discovered in its build context."
+        run: echo "::warning::$WARNING_MESSAGE"
       
       - name: Build frontend container image
         uses: docker/build-push-action@v5
         with:
-          context: ./app/./frontend
+          context: ./app/frontend
           file: ./app/./frontend/Dockerfile
           push: false
           load: true
-          tags: ${{ env.REGISTRY }}/frontend:sha-b1026aeb
+          tags: ${{ env.REGISTRY }}/frontend:sha-001d335c
           
           
           
@@ -200,22 +203,22 @@ jobs:
         run: |
           mkdir -p security-reports
           echo "Executing Trivy container image scan for frontend..."
-          trivy image --format json --output security-reports/image-frontend.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/frontend:sha-b1026aeb || true
-          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/frontend:sha-b1026aeb || true
+          trivy image --format json --output security-reports/image-frontend.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/frontend:sha-001d335c || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/frontend:sha-001d335c || true
           sudo chmod -R 777 security-reports || true
 
       - name: Push frontend image
         run: |
-          docker push ${{ env.REGISTRY }}/frontend:sha-b1026aeb
+          docker push ${{ env.REGISTRY }}/frontend:sha-001d335c
       
       - name: Build api-gateway container image
         uses: docker/build-push-action@v5
         with:
-          context: ./app/./api-gateway
-          file: ./app/./api-gateway/Dockerfile
+          context: ./app/.
+          file: ./app/api-gateway/Dockerfile
           push: false
           load: true
-          tags: ${{ env.REGISTRY }}/api-gateway:sha-b1026aeb
+          tags: ${{ env.REGISTRY }}/api-gateway:sha-001d335c
           
           
           
@@ -225,22 +228,22 @@ jobs:
         run: |
           mkdir -p security-reports
           echo "Executing Trivy container image scan for api-gateway..."
-          trivy image --format json --output security-reports/image-api-gateway.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/api-gateway:sha-b1026aeb || true
-          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/api-gateway:sha-b1026aeb || true
+          trivy image --format json --output security-reports/image-api-gateway.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/api-gateway:sha-001d335c || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/api-gateway:sha-001d335c || true
           sudo chmod -R 777 security-reports || true
 
       - name: Push api-gateway image
         run: |
-          docker push ${{ env.REGISTRY }}/api-gateway:sha-b1026aeb
+          docker push ${{ env.REGISTRY }}/api-gateway:sha-001d335c
       
       - name: Build user-service container image
         uses: docker/build-push-action@v5
         with:
-          context: ./app/./backend/user-service
-          file: ./app/./backend/user-service/Dockerfile
+          context: ./app/.
+          file: ./app/backend/user-service/Dockerfile
           push: false
           load: true
-          tags: ${{ env.REGISTRY }}/user-service:sha-b1026aeb
+          tags: ${{ env.REGISTRY }}/user-service:sha-001d335c
           
           
           
@@ -250,22 +253,22 @@ jobs:
         run: |
           mkdir -p security-reports
           echo "Executing Trivy container image scan for user-service..."
-          trivy image --format json --output security-reports/image-user-service.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/user-service:sha-b1026aeb || true
-          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/user-service:sha-b1026aeb || true
+          trivy image --format json --output security-reports/image-user-service.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/user-service:sha-001d335c || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/user-service:sha-001d335c || true
           sudo chmod -R 777 security-reports || true
 
       - name: Push user-service image
         run: |
-          docker push ${{ env.REGISTRY }}/user-service:sha-b1026aeb
+          docker push ${{ env.REGISTRY }}/user-service:sha-001d335c
       
       - name: Build order-service container image
         uses: docker/build-push-action@v5
         with:
-          context: ./app/./backend/order-service
-          file: ./app/./backend/order-service/Dockerfile
+          context: ./app/.
+          file: ./app/backend/order-service/Dockerfile
           push: false
           load: true
-          tags: ${{ env.REGISTRY }}/order-service:sha-b1026aeb
+          tags: ${{ env.REGISTRY }}/order-service:sha-001d335c
           
           
           
@@ -275,22 +278,22 @@ jobs:
         run: |
           mkdir -p security-reports
           echo "Executing Trivy container image scan for order-service..."
-          trivy image --format json --output security-reports/image-order-service.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/order-service:sha-b1026aeb || true
-          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/order-service:sha-b1026aeb || true
+          trivy image --format json --output security-reports/image-order-service.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/order-service:sha-001d335c || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/order-service:sha-001d335c || true
           sudo chmod -R 777 security-reports || true
 
       - name: Push order-service image
         run: |
-          docker push ${{ env.REGISTRY }}/order-service:sha-b1026aeb
+          docker push ${{ env.REGISTRY }}/order-service:sha-001d335c
       
       - name: Build payment-service container image
         uses: docker/build-push-action@v5
         with:
-          context: ./app/./backend/payment-service
-          file: ./app/./backend/payment-service/Dockerfile
+          context: ./app/.
+          file: ./app/backend/payment-service/Dockerfile
           push: false
           load: true
-          tags: ${{ env.REGISTRY }}/payment-service:sha-b1026aeb
+          tags: ${{ env.REGISTRY }}/payment-service:sha-001d335c
           
           
           
@@ -300,22 +303,22 @@ jobs:
         run: |
           mkdir -p security-reports
           echo "Executing Trivy container image scan for payment-service..."
-          trivy image --format json --output security-reports/image-payment-service.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/payment-service:sha-b1026aeb || true
-          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/payment-service:sha-b1026aeb || true
+          trivy image --format json --output security-reports/image-payment-service.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/payment-service:sha-001d335c || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/payment-service:sha-001d335c || true
           sudo chmod -R 777 security-reports || true
 
       - name: Push payment-service image
         run: |
-          docker push ${{ env.REGISTRY }}/payment-service:sha-b1026aeb
+          docker push ${{ env.REGISTRY }}/payment-service:sha-001d335c
       
       - name: Build product-service container image
         uses: docker/build-push-action@v5
         with:
-          context: ./app/./backend/product-service
-          file: ./app/./backend/product-service/Dockerfile
+          context: ./app/.
+          file: ./app/backend/product-service/Dockerfile
           push: false
           load: true
-          tags: ${{ env.REGISTRY }}/product-service:sha-b1026aeb
+          tags: ${{ env.REGISTRY }}/product-service:sha-001d335c
           
           
           
@@ -325,13 +328,13 @@ jobs:
         run: |
           mkdir -p security-reports
           echo "Executing Trivy container image scan for product-service..."
-          trivy image --format json --output security-reports/image-product-service.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/product-service:sha-b1026aeb || true
-          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/product-service:sha-b1026aeb || true
+          trivy image --format json --output security-reports/image-product-service.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/product-service:sha-001d335c || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/product-service:sha-001d335c || true
           sudo chmod -R 777 security-reports || true
 
       - name: Push product-service image
         run: |
-          docker push ${{ env.REGISTRY }}/product-service:sha-b1026aeb
+          docker push ${{ env.REGISTRY }}/product-service:sha-001d335c
       
 
       - name: Upload Security Reports to Azure Blob Storage

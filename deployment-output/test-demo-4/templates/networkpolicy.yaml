@@ -1,12 +1,4 @@
-# ============================================================
-# Network Policies for 3-Tier Application Architecture
-# Enforces: Ingress Controller -> Frontend -> Backend -> Database
-# CoreDNS: UDP/TCP 53 to kube-system allowed for all pods
-# Probes: AKS Load Balancer & Kubelet probes preserved
-# All other traffic: DENY
-# ============================================================
-
-# ── 1. Baseline Zero-Trust Default Deny ─────────────────────
+# Standard Kubernetes NetworkPolicies
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -21,7 +13,6 @@ spec:
     - Ingress
     - Egress
 ---
-# ── 2. Allow CoreDNS Egress (All Pods -> kube-system:53) ────
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -45,8 +36,8 @@ spec:
           port: 53
         - protocol: TCP
           port: 53
+
 ---
-# ── 3. Frontend Tier Policy ─────────────────────────────────
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -63,7 +54,7 @@ spec:
     - Ingress
     - Egress
   ingress:
-    # Ingress from Ingress Controller / External Load Balancer
+
     - from:
         - namespaceSelector: {}
       ports:
@@ -74,7 +65,7 @@ spec:
         - protocol: TCP
           port: 8080
         
-    # Preserve AKS & Kubelet Health Probes
+
     - from:
         - ipBlock:
             cidr: 168.63.129.16/32
@@ -92,216 +83,48 @@ spec:
         - protocol: TCP
           port: 8080
         
-  egress:
-    # Egress to Backend on backend application port only
-    - to:
-        - podSelector:
-            matchLabels:
-              app: backend
-      ports:
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8081
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8083
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8084
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8082
-        
-    # DNS resolution
-    - to:
-        - namespaceSelector: {}
-          podSelector:
-            matchLabels:
-              k8s-app: kube-dns
-      ports:
-        - protocol: UDP
-          port: 53
-        - protocol: TCP
-          port: 53
-    
----
-# ── 4. Backend Tier Policy ──────────────────────────────────
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: backend-network-policy
-  namespace: test-demo-4
-  labels:
-    app.kubernetes.io/name: test-demo-4
-    app.kubernetes.io/managed-by: daas
-spec:
-  podSelector:
-    matchLabels:
-      app: backend
-  policyTypes:
-    - Ingress
-    - Egress
-  ingress:
-    # Ingress ONLY from Frontend pods on backend application port
-    - from:
-        - podSelector:
-            matchLabels:
-              app: frontend
-      ports:
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8081
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8083
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8084
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8082
-        
-    # Preserve AKS & Kubelet Health Probes
-    - from:
-        - ipBlock:
-            cidr: 168.63.129.16/32
-        - ipBlock:
-            cidr: 10.0.0.0/8
-        - ipBlock:
-            cidr: 172.16.0.0/12
-        - ipBlock:
-            cidr: 192.168.0.0/16
-      ports:
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8081
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8083
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8084
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8082
-        
-  egress:
-    
-    # Egress to in-cluster Database pod ONLY on database port
-    - to:
-        - podSelector:
-            matchLabels:
-              app: database
-      ports:
-        - protocol: TCP
-          port: 5432
-    
-    # DNS resolution
-    - to:
-        - namespaceSelector: {}
-          podSelector:
-            matchLabels:
-              k8s-app: kube-dns
-      ports:
-        - protocol: UDP
-          port: 53
-        - protocol: TCP
-          port: 53
-    # Outbound HTTPS for Azure Key Vault, Entra ID, Storage, and external APIs
-    - to:
-        - ipBlock:
-            cidr: 0.0.0.0/0
-      ports:
-        - protocol: TCP
-          port: 443
-    
----
-# ── 5. Database Tier Policy ─────────────────────────────────
 
-apiVersion: networking.k8s.io/v1
-kind: NetworkPolicy
-metadata:
-  name: database-network-policy
-  namespace: test-demo-4
-  labels:
-    app.kubernetes.io/name: test-demo-4
-    app.kubernetes.io/managed-by: daas
-spec:
-  podSelector:
-    matchLabels:
-      app: database
-  policyTypes:
-    - Ingress
-    - Egress
-  ingress:
-    # Ingress ONLY from Backend pods on database port
-    - from:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  egress:
+
+
+
+
+    - to:
         - podSelector:
             matchLabels:
-              app: backend
+              app: api-gateway
       ports:
+        
         - protocol: TCP
-          port: 5432
-    # Preserve AKS & Kubelet Health Probes
-    - from:
-        - ipBlock:
-            cidr: 168.63.129.16/32
-        - ipBlock:
-            cidr: 10.0.0.0/8
-        - ipBlock:
-            cidr: 172.16.0.0/12
-        - ipBlock:
-            cidr: 192.168.0.0/16
-      ports:
-        - protocol: TCP
-          port: 5432
-  egress:
-    # DNS resolution
+          port: 8080
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
     - to:
         - namespaceSelector: {}
           podSelector:
@@ -315,10 +138,7 @@ spec:
 
 
 
-
-
 ---
-# ── Dynamic Service Policy: api-gateway ───────────────────
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -335,18 +155,31 @@ spec:
     - Ingress
     - Egress
   ingress:
+
     - from:
-        - ipBlock:
-            cidr: [REDACTED_IPV4_ADDRESS_1]/32
-        - ipBlock:
-            cidr: 10.0.0.0/8
+        - namespaceSelector: {}
       ports:
         
         - protocol: TCP
           port: 8080
         
-    
-    
+
+    - from:
+        - ipBlock:
+            cidr: 168.63.129.16/32
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        
+        - protocol: TCP
+          port: 8080
+        
+
+
     - from:
         - podSelector:
             matchLabels:
@@ -356,121 +189,27 @@ spec:
         - protocol: TCP
           port: 8080
         
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   egress:
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    - to:
-        - podSelector:
-            matchLabels:
-              app: order-service
-      ports:
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8083
-        
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    - to:
-        - podSelector:
-            matchLabels:
-              app: payment-service
-      ports:
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8084
-        
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    - to:
-        - podSelector:
-            matchLabels:
-              app: product-service
-      ports:
-        
-        - protocol: TCP
-          port: 8080
-        
-        - protocol: TCP
-          port: 8082
-        
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
+
+
+
+
+
     - to:
         - podSelector:
             matchLabels:
@@ -483,15 +222,56 @@ spec:
         - protocol: TCP
           port: 8081
         
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
+
+
+    - to:
+        - podSelector:
+            matchLabels:
+              app: order-service
+      ports:
+        
+        - protocol: TCP
+          port: 8080
+        
+        - protocol: TCP
+          port: 8083
+        
+
+
+
+    - to:
+        - podSelector:
+            matchLabels:
+              app: payment-service
+      ports:
+        
+        - protocol: TCP
+          port: 8080
+        
+        - protocol: TCP
+          port: 8084
+        
+
+
+
+
+
+    - to:
+        - podSelector:
+            matchLabels:
+              app: product-service
+      ports:
+        
+        - protocol: TCP
+          port: 8080
+        
+        - protocol: TCP
+          port: 8082
+        
+
+
+
     - to:
         - namespaceSelector: {}
           podSelector:
@@ -506,7 +286,6 @@ spec:
 
 
 ---
-# ── Dynamic Service Policy: user-service ───────────────────
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -523,11 +302,16 @@ spec:
     - Ingress
     - Egress
   ingress:
+
     - from:
         - ipBlock:
-            cidr: [REDACTED_IPV4_ADDRESS_1]/32
+            cidr: 168.63.129.16/32
         - ipBlock:
             cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
       ports:
         
         - protocol: TCP
@@ -536,10 +320,10 @@ spec:
         - protocol: TCP
           port: 8081
         
-    
-    
-    
-    
+
+
+
+
     - from:
         - podSelector:
             matchLabels:
@@ -552,46 +336,43 @@ spec:
         - protocol: TCP
           port: 8081
         
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
+
+
+
+
+
+
+
+
+
+
+
   egress:
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    - to:
+        - podSelector:
+            matchLabels:
+              app: database
+      ports:
+        - protocol: TCP
+          port: 5432
+
     - to:
         - namespaceSelector: {}
           podSelector:
@@ -603,10 +384,16 @@ spec:
         - protocol: TCP
           port: 53
 
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+
 
 
 ---
-# ── Dynamic Service Policy: order-service ───────────────────
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -623,11 +410,16 @@ spec:
     - Ingress
     - Egress
   ingress:
+
     - from:
         - ipBlock:
-            cidr: [REDACTED_IPV4_ADDRESS_1]/32
+            cidr: 168.63.129.16/32
         - ipBlock:
             cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
       ports:
         
         - protocol: TCP
@@ -636,10 +428,10 @@ spec:
         - protocol: TCP
           port: 8083
         
-    
-    
-    
-    
+
+
+
+
     - from:
         - podSelector:
             matchLabels:
@@ -652,46 +444,43 @@ spec:
         - protocol: TCP
           port: 8083
         
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
+
+
+
+
+
+
+
+
+
+
+
   egress:
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    - to:
+        - podSelector:
+            matchLabels:
+              app: database
+      ports:
+        - protocol: TCP
+          port: 5432
+
     - to:
         - namespaceSelector: {}
           podSelector:
@@ -703,10 +492,16 @@ spec:
         - protocol: TCP
           port: 53
 
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+
 
 
 ---
-# ── Dynamic Service Policy: payment-service ───────────────────
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -723,11 +518,16 @@ spec:
     - Ingress
     - Egress
   ingress:
+
     - from:
         - ipBlock:
-            cidr: [REDACTED_IPV4_ADDRESS_1]/32
+            cidr: 168.63.129.16/32
         - ipBlock:
             cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
       ports:
         
         - protocol: TCP
@@ -736,10 +536,10 @@ spec:
         - protocol: TCP
           port: 8084
         
-    
-    
-    
-    
+
+
+
+
     - from:
         - podSelector:
             matchLabels:
@@ -752,46 +552,43 @@ spec:
         - protocol: TCP
           port: 8084
         
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
+
+
+
+
+
+
+
+
+
+
+
   egress:
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    - to:
+        - podSelector:
+            matchLabels:
+              app: database
+      ports:
+        - protocol: TCP
+          port: 5432
+
     - to:
         - namespaceSelector: {}
           podSelector:
@@ -803,10 +600,100 @@ spec:
         - protocol: TCP
           port: 53
 
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+
 
 
 ---
-# ── Dynamic Service Policy: product-service ───────────────────
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: platform-common-network-policy
+  namespace: test-demo-4
+  labels:
+    app.kubernetes.io/name: test-demo-4
+    app.kubernetes.io/managed-by: daas
+spec:
+  podSelector:
+    matchLabels:
+      app: platform-common
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+
+    - from:
+        - ipBlock:
+            cidr: 168.63.129.16/32
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        
+        - protocol: TCP
+          port: 8080
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  egress:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+
+
+
+---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -823,11 +710,16 @@ spec:
     - Ingress
     - Egress
   ingress:
+
     - from:
         - ipBlock:
-            cidr: [REDACTED_IPV4_ADDRESS_1]/32
+            cidr: 168.63.129.16/32
         - ipBlock:
             cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
       ports:
         
         - protocol: TCP
@@ -836,10 +728,10 @@ spec:
         - protocol: TCP
           port: 8082
         
-    
-    
-    
-    
+
+
+
+
     - from:
         - podSelector:
             matchLabels:
@@ -852,60 +744,141 @@ spec:
         - protocol: TCP
           port: 8082
         
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
+
+
+
+
+
+
+
+
+
+
+
   egress:
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    - to:
+        - podSelector:
+            matchLabels:
+              app: database
+      ports:
+        - protocol: TCP
+          port: 5432
+
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+
+
+
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: database-network-policy
+  namespace: test-demo-4
+  labels:
+    app.kubernetes.io/name: test-demo-4
+    app.kubernetes.io/managed-by: daas
+spec:
+  podSelector:
+    matchLabels:
+      app: database
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+
+
+
+
+
+
+    - from:
+        - podSelector:
+            matchLabels:
+              app: user-service
+      ports:
+        - protocol: TCP
+          port: 5432
+
+
+
+    - from:
+        - podSelector:
+            matchLabels:
+              app: order-service
+      ports:
+        - protocol: TCP
+          port: 5432
+
+
+
+    - from:
+        - podSelector:
+            matchLabels:
+              app: payment-service
+      ports:
+        - protocol: TCP
+          port: 5432
+
+
+
+
+
+    - from:
+        - podSelector:
+            matchLabels:
+              app: product-service
+      ports:
+        - protocol: TCP
+          port: 5432
+
+
+    - from:
+        - ipBlock:
+            cidr: 168.63.129.16/32
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 5432
+  egress:
     - to:
         - namespaceSelector: {}
           podSelector:

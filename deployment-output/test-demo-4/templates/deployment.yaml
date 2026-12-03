@@ -2,12 +2,12 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Values.services.frontend.serviceName | default "frontend" }}
-  namespace: {{ .Values.services.frontend.namespace | default .Release.Namespace }}
+  name: {{ index .Values.services "frontend" "serviceName" | default "frontend" }}
+  namespace: {{ index .Values.services "frontend" "namespace" | default .Release.Namespace }}
   labels:
     app: frontend
 spec:
-  replicas: {{ .Values.services.frontend.replicaCount | default 2 }}
+  replicas: {{ index .Values.services "frontend" "replicaCount" | default 2 }}
   selector:
     matchLabels:
       app: frontend
@@ -28,15 +28,15 @@ spec:
       {{- end }}
       containers:
         - name: frontend
-          image: "{{ .Values.services.frontend.image.repository }}:{{ .Values.services.frontend.image.tag }}"
-          imagePullPolicy: "{{ .Values.services.frontend.image.pullPolicy }}"
+          image: "{{ index .Values.services "frontend" "image" "repository" }}:{{ index .Values.services "frontend" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "frontend" "image" "pullPolicy" }}"
           
           ports:
             
-            - containerPort: {{ .Values.services.frontend.containerPort | default 80 }}
+            - containerPort: {{ index .Values.services "frontend" "containerPort" | default 80 }}
               name: http
             
-            - containerPort: {{ .Values.services.frontend.containerPort | default 8080 }}
+            - containerPort: {{ index .Values.services "frontend" "containerPort" | default 8080 }}
               name: port-8080
             
           
@@ -66,11 +66,11 @@ spec:
           
           resources:
             requests:
-              cpu: "{{ .Values.services.frontend.resources.requests.cpu | default "100m" }}"
-              memory: "{{ .Values.services.frontend.resources.requests.memory | default "128Mi" }}"
+              cpu: "{{ index .Values.services "frontend" "resources" "requests" "cpu" | default "100m" }}"
+              memory: "{{ index .Values.services "frontend" "resources" "requests" "memory" | default "128Mi" }}"
             limits:
-              cpu: "{{ .Values.services.frontend.resources.limits.cpu | default "500m" }}"
-              memory: "{{ .Values.services.frontend.resources.limits.memory | default "512Mi" }}"
+              cpu: "{{ index .Values.services "frontend" "resources" "limits" "cpu" | default "500m" }}"
+              memory: "{{ index .Values.services "frontend" "resources" "limits" "memory" | default "512Mi" }}"
           {{- if .Values.global.secretProviderClass }}
           volumeMounts:
             - name: secrets-store-inline
@@ -109,19 +109,19 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Values.services.api-gateway.serviceName | default "api-gateway" }}
-  namespace: {{ .Values.services.api-gateway.namespace | default .Release.Namespace }}
+  name: {{ index .Values.services "api-gateway" "serviceName" | default "api-gateway" }}
+  namespace: {{ index .Values.services "api-gateway" "namespace" | default .Release.Namespace }}
   labels:
-    app: backend
+    app: api-gateway
 spec:
-  replicas: {{ .Values.services.api-gateway.replicaCount | default 2 }}
+  replicas: {{ index .Values.services "api-gateway" "replicaCount" | default 2 }}
   selector:
     matchLabels:
-      app: backend
+      app: api-gateway
   template:
     metadata:
       labels:
-        app: backend
+        app: api-gateway
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "test-demo-4.name" .)) }}
       {{- if gt (len .Values.imagePullSecrets) 0 }}
@@ -135,12 +135,12 @@ spec:
       {{- end }}
       containers:
         - name: api-gateway
-          image: "{{ .Values.services.api-gateway.image.repository }}:{{ .Values.services.api-gateway.image.tag }}"
-          imagePullPolicy: "{{ .Values.services.api-gateway.image.pullPolicy }}"
+          image: "{{ index .Values.services "api-gateway" "image" "repository" }}:{{ index .Values.services "api-gateway" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "api-gateway" "image" "pullPolicy" }}"
           
           ports:
             
-            - containerPort: {{ .Values.services.api-gateway.containerPort | default 8080 }}
+            - containerPort: {{ index .Values.services "api-gateway" "containerPort" | default 8080 }}
               name: http
             
           
@@ -305,11 +305,11 @@ spec:
           
           resources:
             requests:
-              cpu: "{{ .Values.services.api-gateway.resources.requests.cpu | default "500m" }}"
-              memory: "{{ .Values.services.api-gateway.resources.requests.memory | default "512Mi" }}"
+              cpu: "{{ index .Values.services "api-gateway" "resources" "requests" "cpu" | default "500m" }}"
+              memory: "{{ index .Values.services "api-gateway" "resources" "requests" "memory" | default "512Mi" }}"
             limits:
-              cpu: "{{ .Values.services.api-gateway.resources.limits.cpu | default "1000m" }}"
-              memory: "{{ .Values.services.api-gateway.resources.limits.memory | default "1Gi" }}"
+              cpu: "{{ index .Values.services "api-gateway" "resources" "limits" "cpu" | default "1000m" }}"
+              memory: "{{ index .Values.services "api-gateway" "resources" "limits" "memory" | default "1Gi" }}"
           {{- if .Values.global.secretProviderClass }}
           volumeMounts:
             - name: secrets-store-inline
@@ -348,19 +348,19 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Values.services.user-service.serviceName | default "user-service" }}
-  namespace: {{ .Values.services.user-service.namespace | default .Release.Namespace }}
+  name: {{ index .Values.services "user-service" "serviceName" | default "user-service" }}
+  namespace: {{ index .Values.services "user-service" "namespace" | default .Release.Namespace }}
   labels:
-    app: backend
+    app: user-service
 spec:
-  replicas: {{ .Values.services.user-service.replicaCount | default 2 }}
+  replicas: {{ index .Values.services "user-service" "replicaCount" | default 2 }}
   selector:
     matchLabels:
-      app: backend
+      app: user-service
   template:
     metadata:
       labels:
-        app: backend
+        app: user-service
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "test-demo-4.name" .)) }}
       {{- if gt (len .Values.imagePullSecrets) 0 }}
@@ -374,15 +374,15 @@ spec:
       {{- end }}
       containers:
         - name: user-service
-          image: "{{ .Values.services.user-service.image.repository }}:{{ .Values.services.user-service.image.tag }}"
-          imagePullPolicy: "{{ .Values.services.user-service.image.pullPolicy }}"
+          image: "{{ index .Values.services "user-service" "image" "repository" }}:{{ index .Values.services "user-service" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "user-service" "image" "pullPolicy" }}"
           
           ports:
             
-            - containerPort: {{ .Values.services.user-service.containerPort | default 8080 }}
+            - containerPort: {{ index .Values.services "user-service" "containerPort" | default 8080 }}
               name: http
             
-            - containerPort: {{ .Values.services.user-service.containerPort | default 8081 }}
+            - containerPort: {{ index .Values.services "user-service" "containerPort" | default 8081 }}
               name: port-8081
             
           
@@ -523,11 +523,11 @@ spec:
           
           resources:
             requests:
-              cpu: "{{ .Values.services.user-service.resources.requests.cpu | default "500m" }}"
-              memory: "{{ .Values.services.user-service.resources.requests.memory | default "512Mi" }}"
+              cpu: "{{ index .Values.services "user-service" "resources" "requests" "cpu" | default "500m" }}"
+              memory: "{{ index .Values.services "user-service" "resources" "requests" "memory" | default "512Mi" }}"
             limits:
-              cpu: "{{ .Values.services.user-service.resources.limits.cpu | default "1000m" }}"
-              memory: "{{ .Values.services.user-service.resources.limits.memory | default "1Gi" }}"
+              cpu: "{{ index .Values.services "user-service" "resources" "limits" "cpu" | default "1000m" }}"
+              memory: "{{ index .Values.services "user-service" "resources" "limits" "memory" | default "1Gi" }}"
           {{- if .Values.global.secretProviderClass }}
           volumeMounts:
             - name: secrets-store-inline
@@ -566,19 +566,19 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Values.services.order-service.serviceName | default "order-service" }}
-  namespace: {{ .Values.services.order-service.namespace | default .Release.Namespace }}
+  name: {{ index .Values.services "order-service" "serviceName" | default "order-service" }}
+  namespace: {{ index .Values.services "order-service" "namespace" | default .Release.Namespace }}
   labels:
-    app: backend
+    app: order-service
 spec:
-  replicas: {{ .Values.services.order-service.replicaCount | default 2 }}
+  replicas: {{ index .Values.services "order-service" "replicaCount" | default 2 }}
   selector:
     matchLabels:
-      app: backend
+      app: order-service
   template:
     metadata:
       labels:
-        app: backend
+        app: order-service
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "test-demo-4.name" .)) }}
       {{- if gt (len .Values.imagePullSecrets) 0 }}
@@ -592,15 +592,15 @@ spec:
       {{- end }}
       containers:
         - name: order-service
-          image: "{{ .Values.services.order-service.image.repository }}:{{ .Values.services.order-service.image.tag }}"
-          imagePullPolicy: "{{ .Values.services.order-service.image.pullPolicy }}"
+          image: "{{ index .Values.services "order-service" "image" "repository" }}:{{ index .Values.services "order-service" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "order-service" "image" "pullPolicy" }}"
           
           ports:
             
-            - containerPort: {{ .Values.services.order-service.containerPort | default 8080 }}
+            - containerPort: {{ index .Values.services "order-service" "containerPort" | default 8080 }}
               name: http
             
-            - containerPort: {{ .Values.services.order-service.containerPort | default 8083 }}
+            - containerPort: {{ index .Values.services "order-service" "containerPort" | default 8083 }}
               name: port-8083
             
           
@@ -742,11 +742,11 @@ spec:
           
           resources:
             requests:
-              cpu: "{{ .Values.services.order-service.resources.requests.cpu | default "500m" }}"
-              memory: "{{ .Values.services.order-service.resources.requests.memory | default "512Mi" }}"
+              cpu: "{{ index .Values.services "order-service" "resources" "requests" "cpu" | default "500m" }}"
+              memory: "{{ index .Values.services "order-service" "resources" "requests" "memory" | default "512Mi" }}"
             limits:
-              cpu: "{{ .Values.services.order-service.resources.limits.cpu | default "1000m" }}"
-              memory: "{{ .Values.services.order-service.resources.limits.memory | default "1Gi" }}"
+              cpu: "{{ index .Values.services "order-service" "resources" "limits" "cpu" | default "1000m" }}"
+              memory: "{{ index .Values.services "order-service" "resources" "limits" "memory" | default "1Gi" }}"
           {{- if .Values.global.secretProviderClass }}
           volumeMounts:
             - name: secrets-store-inline
@@ -785,19 +785,19 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Values.services.payment-service.serviceName | default "payment-service" }}
-  namespace: {{ .Values.services.payment-service.namespace | default .Release.Namespace }}
+  name: {{ index .Values.services "payment-service" "serviceName" | default "payment-service" }}
+  namespace: {{ index .Values.services "payment-service" "namespace" | default .Release.Namespace }}
   labels:
-    app: backend
+    app: payment-service
 spec:
-  replicas: {{ .Values.services.payment-service.replicaCount | default 2 }}
+  replicas: {{ index .Values.services "payment-service" "replicaCount" | default 2 }}
   selector:
     matchLabels:
-      app: backend
+      app: payment-service
   template:
     metadata:
       labels:
-        app: backend
+        app: payment-service
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "test-demo-4.name" .)) }}
       {{- if gt (len .Values.imagePullSecrets) 0 }}
@@ -811,15 +811,15 @@ spec:
       {{- end }}
       containers:
         - name: payment-service
-          image: "{{ .Values.services.payment-service.image.repository }}:{{ .Values.services.payment-service.image.tag }}"
-          imagePullPolicy: "{{ .Values.services.payment-service.image.pullPolicy }}"
+          image: "{{ index .Values.services "payment-service" "image" "repository" }}:{{ index .Values.services "payment-service" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "payment-service" "image" "pullPolicy" }}"
           
           ports:
             
-            - containerPort: {{ .Values.services.payment-service.containerPort | default 8080 }}
+            - containerPort: {{ index .Values.services "payment-service" "containerPort" | default 8080 }}
               name: http
             
-            - containerPort: {{ .Values.services.payment-service.containerPort | default 8084 }}
+            - containerPort: {{ index .Values.services "payment-service" "containerPort" | default 8084 }}
               name: port-8084
             
           
@@ -954,11 +954,11 @@ spec:
           
           resources:
             requests:
-              cpu: "{{ .Values.services.payment-service.resources.requests.cpu | default "500m" }}"
-              memory: "{{ .Values.services.payment-service.resources.requests.memory | default "512Mi" }}"
+              cpu: "{{ index .Values.services "payment-service" "resources" "requests" "cpu" | default "500m" }}"
+              memory: "{{ index .Values.services "payment-service" "resources" "requests" "memory" | default "512Mi" }}"
             limits:
-              cpu: "{{ .Values.services.payment-service.resources.limits.cpu | default "1000m" }}"
-              memory: "{{ .Values.services.payment-service.resources.limits.memory | default "1Gi" }}"
+              cpu: "{{ index .Values.services "payment-service" "resources" "limits" "cpu" | default "1000m" }}"
+              memory: "{{ index .Values.services "payment-service" "resources" "limits" "memory" | default "1Gi" }}"
           {{- if .Values.global.secretProviderClass }}
           volumeMounts:
             - name: secrets-store-inline
@@ -997,19 +997,19 @@ spec:
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ .Values.services.product-service.serviceName | default "product-service" }}
-  namespace: {{ .Values.services.product-service.namespace | default .Release.Namespace }}
+  name: {{ index .Values.services "product-service" "serviceName" | default "product-service" }}
+  namespace: {{ index .Values.services "product-service" "namespace" | default .Release.Namespace }}
   labels:
-    app: backend
+    app: product-service
 spec:
-  replicas: {{ .Values.services.product-service.replicaCount | default 2 }}
+  replicas: {{ index .Values.services "product-service" "replicaCount" | default 2 }}
   selector:
     matchLabels:
-      app: backend
+      app: product-service
   template:
     metadata:
       labels:
-        app: backend
+        app: product-service
     spec:
       serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "test-demo-4.name" .)) }}
       {{- if gt (len .Values.imagePullSecrets) 0 }}
@@ -1023,15 +1023,15 @@ spec:
       {{- end }}
       containers:
         - name: product-service
-          image: "{{ .Values.services.product-service.image.repository }}:{{ .Values.services.product-service.image.tag }}"
-          imagePullPolicy: "{{ .Values.services.product-service.image.pullPolicy }}"
+          image: "{{ index .Values.services "product-service" "image" "repository" }}:{{ index .Values.services "product-service" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "product-service" "image" "pullPolicy" }}"
           
           ports:
             
-            - containerPort: {{ .Values.services.product-service.containerPort | default 8080 }}
+            - containerPort: {{ index .Values.services "product-service" "containerPort" | default 8080 }}
               name: http
             
-            - containerPort: {{ .Values.services.product-service.containerPort | default 8082 }}
+            - containerPort: {{ index .Values.services "product-service" "containerPort" | default 8082 }}
               name: port-8082
             
           
@@ -1161,11 +1161,11 @@ spec:
           
           resources:
             requests:
-              cpu: "{{ .Values.services.product-service.resources.requests.cpu | default "500m" }}"
-              memory: "{{ .Values.services.product-service.resources.requests.memory | default "512Mi" }}"
+              cpu: "{{ index .Values.services "product-service" "resources" "requests" "cpu" | default "500m" }}"
+              memory: "{{ index .Values.services "product-service" "resources" "requests" "memory" | default "512Mi" }}"
             limits:
-              cpu: "{{ .Values.services.product-service.resources.limits.cpu | default "1000m" }}"
-              memory: "{{ .Values.services.product-service.resources.limits.memory | default "1Gi" }}"
+              cpu: "{{ index .Values.services "product-service" "resources" "limits" "cpu" | default "1000m" }}"
+              memory: "{{ index .Values.services "product-service" "resources" "limits" "memory" | default "1Gi" }}"
           {{- if .Values.global.secretProviderClass }}
           volumeMounts:
             - name: secrets-store-inline

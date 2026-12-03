@@ -54,7 +54,7 @@ services:
     namespace: "test-demo-4"
     enabled: true
     serviceName: "frontend"
-    serviceType: "LoadBalancer"
+    serviceType: "ClusterIP"
     containerPort: 80
     replicaCount: 2
     nodeSelector:
@@ -65,7 +65,7 @@ services:
       
     image:
       repository: "testdemo4acr04ca12.azurecr.io/frontend"
-      tag: "sha-fb8c5979"
+      tag: "sha-945782d1"
       pullPolicy: IfNotPresent
     ports:
       
@@ -115,8 +115,8 @@ services:
       []
       
     image:
-      repository: "testdemo4acr04ca12.azurecr.io/backend"
-      tag: "sha-fb8c5979"
+      repository: "testdemo4acr04ca12.azurecr.io/api-gateway"
+      tag: "sha-945782d1"
       pullPolicy: IfNotPresent
     ports:
       
@@ -234,8 +234,8 @@ services:
       []
       
     image:
-      repository: "testdemo4acr04ca12.azurecr.io/backend"
-      tag: "sha-fb8c5979"
+      repository: "testdemo4acr04ca12.azurecr.io/user-service"
+      tag: "sha-945782d1"
       pullPolicy: IfNotPresent
     ports:
       
@@ -329,8 +329,8 @@ services:
       []
       
     image:
-      repository: "testdemo4acr04ca12.azurecr.io/backend"
-      tag: "sha-fb8c5979"
+      repository: "testdemo4acr04ca12.azurecr.io/order-service"
+      tag: "sha-945782d1"
       pullPolicy: IfNotPresent
     ports:
       
@@ -438,8 +438,8 @@ services:
       []
       
     image:
-      repository: "testdemo4acr04ca12.azurecr.io/backend"
-      tag: "sha-fb8c5979"
+      repository: "testdemo4acr04ca12.azurecr.io/payment-service"
+      tag: "sha-945782d1"
       pullPolicy: IfNotPresent
     ports:
       
@@ -537,8 +537,8 @@ services:
       []
       
     image:
-      repository: "testdemo4acr04ca12.azurecr.io/backend"
-      tag: "sha-fb8c5979"
+      repository: "testdemo4acr04ca12.azurecr.io/product-service"
+      tag: "sha-945782d1"
       pullPolicy: IfNotPresent
     ports:
       
@@ -629,7 +629,7 @@ database:
   port: 5432
   name: "appdb"
   user: "pgadmin"
-  password: "wP%7157UG8KdKS!!!Bla&AZU"
+  password: "#%8ens#qkzbvZgW9V&3Lo76m"
   migrations:
     enabled: false
   
@@ -650,11 +650,11 @@ database:
       memory: "256Mi"
   auth:
     
-    POSTGRES_DB: "post_4xa02f"
+    POSTGRES_DB: "post_h6vfv9"
     
-    POSTGRES_USER: "post_ztglti"
+    POSTGRES_USER: "post_3zprr7"
     
-    POSTGRES_PASSWORD: "wP%7157UG8KdKS!!!Bla&AZU"
+    POSTGRES_PASSWORD: "#%8ens#qkzbvZgW9V&3Lo76m"
     
   
 

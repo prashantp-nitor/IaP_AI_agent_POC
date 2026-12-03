@@ -15,11 +15,7 @@ on:
       job_id:
         description: "DaaS Job ID"
         required: false
-        default: "fb8c5979-141e-4763-a274-3d9a2a89a177"
-      image_tag:
-        description: "Container Image Tag"
-        required: false
-        default: "sha-fb8c5979"
+        default: "945782d1-7297-4892-8782-9cb216778720"
 
 permissions:
   id-token: write
@@ -28,7 +24,7 @@ permissions:
 env:
   REGISTRY: testdemo4acr04ca12.azurecr.io
   NAMESPACE: test-demo-4
-  JOB_ID: ${{ inputs.job_id || 'fb8c5979-141e-4763-a274-3d9a2a89a177' }}
+  JOB_ID: ${{ inputs.job_id || '945782d1-7297-4892-8782-9cb216778720' }}
 
 jobs:
   deploy-to-kubernetes:
@@ -78,12 +74,55 @@ jobs:
       - name: Create ACR Pull Secret in AKS
         run: |
           kubectl create namespace ${{ env.NAMESPACE }} --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl create namespace test-demo-4 --dry-run=client -o yaml | kubectl apply -f -
           kubectl create secret docker-registry acr-pull-secret \
-            --namespace ${{ env.NAMESPACE }} \
+            --namespace test-demo-4 \
             --docker-server=${{ env.REGISTRY }} \
             --docker-username=${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }} \
             --docker-password=${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }} \
             --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl create namespace test-demo-4 --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create secret docker-registry acr-pull-secret \
+            --namespace test-demo-4 \
+            --docker-server=${{ env.REGISTRY }} \
+            --docker-username=${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }} \
+            --docker-password=${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }} \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl create namespace test-demo-4 --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create secret docker-registry acr-pull-secret \
+            --namespace test-demo-4 \
+            --docker-server=${{ env.REGISTRY }} \
+            --docker-username=${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }} \
+            --docker-password=${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }} \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl create namespace test-demo-4 --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create secret docker-registry acr-pull-secret \
+            --namespace test-demo-4 \
+            --docker-server=${{ env.REGISTRY }} \
+            --docker-username=${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }} \
+            --docker-password=${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }} \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl create namespace test-demo-4 --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create secret docker-registry acr-pull-secret \
+            --namespace test-demo-4 \
+            --docker-server=${{ env.REGISTRY }} \
+            --docker-username=${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }} \
+            --docker-password=${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }} \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
+          kubectl create namespace test-demo-4 --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create secret docker-registry acr-pull-secret \
+            --namespace test-demo-4 \
+            --docker-server=${{ env.REGISTRY }} \
+            --docker-username=${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }} \
+            --docker-password=${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }} \
+            --dry-run=client -o yaml | kubectl apply -f -
+          
 
 
 
@@ -118,7 +157,7 @@ jobs:
             echo "Deploying Helm chart: $CHART_NAME from $chart_path"
             echo "=========================================="
 
-            helm upgrade --install "$CHART_NAME" "$chart_path" --namespace "${{ env.NAMESPACE }}" --create-namespace --set-string "global.registry=${{ env.REGISTRY }}" --set-string "global.deploymentStrategy=rolling" --set-string "services.frontend.image.repository=${{ env.REGISTRY }}/frontend" --set-string "services.frontend.image.tag=${{ inputs.image_tag || 'sha-fb8c5979' }}" --set-string "services.frontend.namespace=test-demo-4" --set-string "services.api-gateway.image.repository=${{ env.REGISTRY }}/backend" --set-string "services.api-gateway.image.tag=${{ inputs.image_tag || 'sha-fb8c5979' }}" --set-string "services.api-gateway.namespace=test-demo-4" --set-string "services.user-service.image.repository=${{ env.REGISTRY }}/backend" --set-string "services.user-service.image.tag=${{ inputs.image_tag || 'sha-fb8c5979' }}" --set-string "services.user-service.namespace=test-demo-4" --set-string "services.order-service.image.repository=${{ env.REGISTRY }}/backend" --set-string "services.order-service.image.tag=${{ inputs.image_tag || 'sha-fb8c5979' }}" --set-string "services.order-service.namespace=test-demo-4" --set-string "services.payment-service.image.repository=${{ env.REGISTRY }}/backend" --set-string "services.payment-service.image.tag=${{ inputs.image_tag || 'sha-fb8c5979' }}" --set-string "services.payment-service.namespace=test-demo-4" --set-string "services.product-service.image.repository=${{ env.REGISTRY }}/backend" --set-string "services.product-service.image.tag=${{ inputs.image_tag || 'sha-fb8c5979' }}" --set-string "services.product-service.namespace=test-demo-4" --timeout 5m0s
+            helm upgrade --install "$CHART_NAME" "$chart_path" --namespace "${{ env.NAMESPACE }}" --create-namespace --set-string "global.registry=${{ env.REGISTRY }}" --set-string "global.deploymentStrategy=rolling" --set-string "services.frontend.image.repository=testdemo4acr04ca12.azurecr.io/frontend" --set-string "services.frontend.image.tag=sha-945782d1" --set-string "services.frontend.namespace=test-demo-4" --set-string "services.api-gateway.image.repository=testdemo4acr04ca12.azurecr.io/api-gateway" --set-string "services.api-gateway.image.tag=sha-945782d1" --set-string "services.api-gateway.namespace=test-demo-4" --set-string "services.user-service.image.repository=testdemo4acr04ca12.azurecr.io/user-service" --set-string "services.user-service.image.tag=sha-945782d1" --set-string "services.user-service.namespace=test-demo-4" --set-string "services.order-service.image.repository=testdemo4acr04ca12.azurecr.io/order-service" --set-string "services.order-service.image.tag=sha-945782d1" --set-string "services.order-service.namespace=test-demo-4" --set-string "services.payment-service.image.repository=testdemo4acr04ca12.azurecr.io/payment-service" --set-string "services.payment-service.image.tag=sha-945782d1" --set-string "services.payment-service.namespace=test-demo-4" --set-string "services.product-service.image.repository=testdemo4acr04ca12.azurecr.io/product-service" --set-string "services.product-service.image.tag=sha-945782d1" --set-string "services.product-service.namespace=test-demo-4" --timeout 5m0s
           done
 
       - name: Wait for Frontend LoadBalancer IP
@@ -198,7 +237,7 @@ jobs:
           JOB_STATUS: ${{ job.status }}
           PUBLIC_URL: ${{ env.URL }}
           INFRA_OUTPUTS_JSON: '{"endpoints": [{"name": "frontend", "is_frontend": true, "ports": [80, 8080]},{"name": "api-gateway", "is_frontend": false, "is_public_entrypoint": true, "ports": [8080]},{"name": "user-service", "is_frontend": false, "ports": [8080, 8081]},{"name": "order-service", "is_frontend": false, "ports": [8080, 8083]},{"name": "payment-service", "is_frontend": false, "ports": [8080, 8084]},{"name": "product-service", "is_frontend": false, "ports": [8080, 8082]}]}'
-          DB_CONFIG_JSON: '{"POSTGRES_DB": "post_4xa02f", "POSTGRES_PASSWORD": "wP%7157UG8KdKS!!!Bla\u0026AZU", "POSTGRES_USER": "post_ztglti"}'
+          DB_CONFIG_JSON: '{"POSTGRES_DB": "post_h6vfv9", "POSTGRES_PASSWORD": "#%8ens#qkzbvZgW9V\u00263Lo76m", "POSTGRES_USER": "post_3zprr7"}'
         run: |
           echo "Saving deployment execution outputs directly to database via DATABASE_URL..."
           if [ -z "$DATABASE_URL" ]; then
@@ -209,9 +248,3 @@ jobs:
           python3 -m pip install --quiet psycopg2-binary 2>/dev/null || true
 
           python3 .github/scripts/save_outputs.py
-
-      - name: Cleanup on Failed Deployment
-        if: failure()
-        run: |
-          echo "Deployment failed! Cleaning up resources to avoid inherited failures..."
-          helm uninstall test-demo-4 -n ${{ env.NAMESPACE }} || true

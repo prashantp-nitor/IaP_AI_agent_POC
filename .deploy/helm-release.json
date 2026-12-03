@@ -1,8 +1,8 @@
 {
-  "job_id": "fb8c5979-141e-4763-a274-3d9a2a89a177",
-  "dispatched_at": "2026-12-02T14:23:36Z",
+  "job_id": "945782d1-7297-4892-8782-9cb216778720",
+  "dispatched_at": "2026-12-03T08:17:14Z",
   "target_cluster": "test-demo-4-aks",
   "resource_group": "AZET-RG-Daas-Platform",
   "namespace": "test-demo-4",
-  "image_tag": "sha-fb8c5979"
+  "image_tag": "sha-945782d1"
 }

@@ -4,15 +4,15 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ .Values.services.frontend.serviceName | default "frontend" }}-hpa
-  namespace: {{ .Values.services.frontend.namespace | default .Release.Namespace }}
+  name: {{ index .Values.services "frontend" "serviceName" | default "frontend" }}-hpa
+  namespace: {{ index .Values.services "frontend" "namespace" | default .Release.Namespace }}
   labels:
     app: frontend
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ .Values.services.frontend.serviceName | default "frontend" }}
+    name: {{ index .Values.services "frontend" "serviceName" | default "frontend" }}
   minReplicas: {{ .Values.autoscaling.minReplicas | default 1 }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas | default 10 }}
   metrics:
@@ -29,15 +29,15 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ .Values.services.api-gateway.serviceName | default "api-gateway" }}-hpa
-  namespace: {{ .Values.services.api-gateway.namespace | default .Release.Namespace }}
+  name: {{ index .Values.services "api-gateway" "serviceName" | default "api-gateway" }}-hpa
+  namespace: {{ index .Values.services "api-gateway" "namespace" | default .Release.Namespace }}
   labels:
-    app: backend
+    app: api-gateway
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ .Values.services.api-gateway.serviceName | default "api-gateway" }}
+    name: {{ index .Values.services "api-gateway" "serviceName" | default "api-gateway" }}
   minReplicas: {{ .Values.autoscaling.minReplicas | default 1 }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas | default 10 }}
   metrics:
@@ -54,15 +54,15 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ .Values.services.user-service.serviceName | default "user-service" }}-hpa
-  namespace: {{ .Values.services.user-service.namespace | default .Release.Namespace }}
+  name: {{ index .Values.services "user-service" "serviceName" | default "user-service" }}-hpa
+  namespace: {{ index .Values.services "user-service" "namespace" | default .Release.Namespace }}
   labels:
-    app: backend
+    app: user-service
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ .Values.services.user-service.serviceName | default "user-service" }}
+    name: {{ index .Values.services "user-service" "serviceName" | default "user-service" }}
   minReplicas: {{ .Values.autoscaling.minReplicas | default 1 }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas | default 10 }}
   metrics:
@@ -79,15 +79,15 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ .Values.services.order-service.serviceName | default "order-service" }}-hpa
-  namespace: {{ .Values.services.order-service.namespace | default .Release.Namespace }}
+  name: {{ index .Values.services "order-service" "serviceName" | default "order-service" }}-hpa
+  namespace: {{ index .Values.services "order-service" "namespace" | default .Release.Namespace }}
   labels:
-    app: backend
+    app: order-service
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ .Values.services.order-service.serviceName | default "order-service" }}
+    name: {{ index .Values.services "order-service" "serviceName" | default "order-service" }}
   minReplicas: {{ .Values.autoscaling.minReplicas | default 1 }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas | default 10 }}
   metrics:
@@ -104,15 +104,15 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ .Values.services.payment-service.serviceName | default "payment-service" }}-hpa
-  namespace: {{ .Values.services.payment-service.namespace | default .Release.Namespace }}
+  name: {{ index .Values.services "payment-service" "serviceName" | default "payment-service" }}-hpa
+  namespace: {{ index .Values.services "payment-service" "namespace" | default .Release.Namespace }}
   labels:
-    app: backend
+    app: payment-service
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ .Values.services.payment-service.serviceName | default "payment-service" }}
+    name: {{ index .Values.services "payment-service" "serviceName" | default "payment-service" }}
   minReplicas: {{ .Values.autoscaling.minReplicas | default 1 }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas | default 10 }}
   metrics:
@@ -129,15 +129,15 @@ spec:
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: {{ .Values.services.product-service.serviceName | default "product-service" }}-hpa
-  namespace: {{ .Values.services.product-service.namespace | default .Release.Namespace }}
+  name: {{ index .Values.services "product-service" "serviceName" | default "product-service" }}-hpa
+  namespace: {{ index .Values.services "product-service" "namespace" | default .Release.Namespace }}
   labels:
-    app: backend
+    app: product-service
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: {{ .Values.services.product-service.serviceName | default "product-service" }}
+    name: {{ index .Values.services "product-service" "serviceName" | default "product-service" }}
   minReplicas: {{ .Values.autoscaling.minReplicas | default 1 }}
   maxReplicas: {{ .Values.autoscaling.maxReplicas | default 10 }}
   metrics:

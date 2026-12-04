@@ -8,14 +8,14 @@ on:
       - "networking"
       
     paths:
-      - "deployment-output/test-demo-5/**"
+      - "deployment-output/test-demo-5-3tierapp/**"
       - "deployment-output/**"
   workflow_dispatch:
     inputs:
       job_id:
         description: "DaaS Job ID"
         required: false
-        default: "d3c19fcf-121a-451a-89c6-a478ffc854b0"
+        default: "9a7bc567-f2ad-413e-84a1-a32ae1b9ebe5"
 
 permissions:
   id-token: write
@@ -23,8 +23,8 @@ permissions:
 
 env:
   REGISTRY: testdemo5acrc2167d.azurecr.io
-  NAMESPACE: test-demo-5
-  JOB_ID: ${{ inputs.job_id || 'd3c19fcf-121a-451a-89c6-a478ffc854b0' }}
+  NAMESPACE: test-demo-5-3tierapp
+  JOB_ID: ${{ inputs.job_id || '9a7bc567-f2ad-413e-84a1-a32ae1b9ebe5' }}
 
 jobs:
   deploy-to-kubernetes:
@@ -41,7 +41,7 @@ jobs:
       - name: Resolve Target Cluster & Key Vault
         id: resolve_target
         run: |
-          DEPLOY_TARGET_FILE="deployment-output/test-demo-5/.deploy-target"
+          DEPLOY_TARGET_FILE="deployment-output/test-demo-5-3tierapp/.deploy-target"
           if [ ! -f "$DEPLOY_TARGET_FILE" ]; then
             DEPLOY_TARGET_FILE="deployment-output/${{ env.NAMESPACE }}/.deploy-target"
           fi
@@ -75,49 +75,17 @@ jobs:
         run: |
           kubectl create namespace ${{ env.NAMESPACE }} --dry-run=client -o yaml | kubectl apply -f -
           
-          kubectl create namespace test-demo-5 --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create namespace test-demo-5-3tierapp --dry-run=client -o yaml | kubectl apply -f -
           kubectl create secret docker-registry acr-pull-secret \
-            --namespace test-demo-5 \
+            --namespace test-demo-5-3tierapp \
             --docker-server=${{ env.REGISTRY }} \
             --docker-username=${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }} \
             --docker-password=${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }} \
             --dry-run=client -o yaml | kubectl apply -f -
           
-          kubectl create namespace test-demo-5 --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create namespace test-demo-5-3tierapp --dry-run=client -o yaml | kubectl apply -f -
           kubectl create secret docker-registry acr-pull-secret \
-            --namespace test-demo-5 \
-            --docker-server=${{ env.REGISTRY }} \
-            --docker-username=${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }} \
-            --docker-password=${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }} \
-            --dry-run=client -o yaml | kubectl apply -f -
-          
-          kubectl create namespace test-demo-5 --dry-run=client -o yaml | kubectl apply -f -
-          kubectl create secret docker-registry acr-pull-secret \
-            --namespace test-demo-5 \
-            --docker-server=${{ env.REGISTRY }} \
-            --docker-username=${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }} \
-            --docker-password=${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }} \
-            --dry-run=client -o yaml | kubectl apply -f -
-          
-          kubectl create namespace test-demo-5 --dry-run=client -o yaml | kubectl apply -f -
-          kubectl create secret docker-registry acr-pull-secret \
-            --namespace test-demo-5 \
-            --docker-server=${{ env.REGISTRY }} \
-            --docker-username=${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }} \
-            --docker-password=${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }} \
-            --dry-run=client -o yaml | kubectl apply -f -
-          
-          kubectl create namespace test-demo-5 --dry-run=client -o yaml | kubectl apply -f -
-          kubectl create secret docker-registry acr-pull-secret \
-            --namespace test-demo-5 \
-            --docker-server=${{ env.REGISTRY }} \
-            --docker-username=${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }} \
-            --docker-password=${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }} \
-            --dry-run=client -o yaml | kubectl apply -f -
-          
-          kubectl create namespace test-demo-5 --dry-run=client -o yaml | kubectl apply -f -
-          kubectl create secret docker-registry acr-pull-secret \
-            --namespace test-demo-5 \
+            --namespace test-demo-5-3tierapp \
             --docker-server=${{ env.REGISTRY }} \
             --docker-username=${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }} \
             --docker-password=${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }} \
@@ -130,7 +98,7 @@ jobs:
         run: |
           PROJECT_DIR="${{ steps.resolve_target.outputs.project_dir }}"
           if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR" ]; then
-            PROJECT_DIR="deployment-output/test-demo-5"
+            PROJECT_DIR="deployment-output/test-demo-5-3tierapp"
           fi
           if [ ! -d "$PROJECT_DIR" ]; then
             PROJECT_DIR="deployment-output/${{ env.NAMESPACE }}"
@@ -149,9 +117,9 @@ jobs:
           fi
 
           for chart_path in $CHART_DIRS; do
-            CHART_NAME=$(yq e '.name' "$chart_path/Chart.yaml" 2>/dev/null || echo "test-demo-5")
+            CHART_NAME=$(yq e '.name' "$chart_path/Chart.yaml" 2>/dev/null || echo "test-demo-5-3tierapp")
             if [ -z "$CHART_NAME" ] || [ "$CHART_NAME" = "null" ]; then
-              CHART_NAME="test-demo-5"
+              CHART_NAME="test-demo-5-3tierapp"
             fi
             echo "=========================================="
             echo "Deploying Helm chart: $CHART_NAME from $chart_path"
@@ -168,14 +136,14 @@ jobs:
               fi
             fi
 
-            helm upgrade --install "$CHART_NAME" "$chart_path" --namespace "${{ env.NAMESPACE }}" --create-namespace --set-string "global.registry=${{ env.REGISTRY }}" --set-string "global.deploymentStrategy=rolling" --set-string "services.frontend.image.repository=testdemo5acrc2167d.azurecr.io/frontend" --set-string "services.frontend.image.tag=sha-d3c19fcf" --set-string "services.frontend.namespace=test-demo-5" --set-string "services.api-gateway.image.repository=testdemo5acrc2167d.azurecr.io/api-gateway" --set-string "services.api-gateway.image.tag=sha-d3c19fcf" --set-string "services.api-gateway.namespace=test-demo-5" --set-string "services.user-service.image.repository=testdemo5acrc2167d.azurecr.io/user-service" --set-string "services.user-service.image.tag=sha-d3c19fcf" --set-string "services.user-service.namespace=test-demo-5" --set-string "services.order-service.image.repository=testdemo5acrc2167d.azurecr.io/order-service" --set-string "services.order-service.image.tag=sha-d3c19fcf" --set-string "services.order-service.namespace=test-demo-5" --set-string "services.payment-service.image.repository=testdemo5acrc2167d.azurecr.io/payment-service" --set-string "services.payment-service.image.tag=sha-d3c19fcf" --set-string "services.payment-service.namespace=test-demo-5" --set-string "services.product-service.image.repository=testdemo5acrc2167d.azurecr.io/product-service" --set-string "services.product-service.image.tag=sha-d3c19fcf" --set-string "services.product-service.namespace=test-demo-5" --wait --timeout 5m
+            helm upgrade --install "$CHART_NAME" "$chart_path" --namespace "${{ env.NAMESPACE }}" --create-namespace --set-string "global.registry=${{ env.REGISTRY }}" --set-string "global.deploymentStrategy=rolling" --set-string "services.backend.image.repository=testdemo5acrc2167d.azurecr.io/backend" --set-string "services.backend.image.tag=sha-9a7bc567" --set-string "services.backend.namespace=test-demo-5-3tierapp" --set-string "services.frontend.image.repository=testdemo5acrc2167d.azurecr.io/frontend" --set-string "services.frontend.image.tag=sha-9a7bc567" --set-string "services.frontend.namespace=test-demo-5-3tierapp" --wait --timeout 5m
           done
 
       - name: Wait for Frontend LoadBalancer IP
         run: |
           echo "Waiting for Frontend LoadBalancer external IP..."
           FRONTEND_SVC="frontend"
-          FRONTEND_NS="test-demo-5"
+          FRONTEND_NS="test-demo-5-3tierapp"
           if [ -z "$FRONTEND_NS" ]; then
             FRONTEND_NS="${{ env.NAMESPACE }}"
           fi
@@ -206,7 +174,7 @@ jobs:
         run: |
           echo "Retrieving public IP/hostname from frontend service..."
           FRONTEND_SVC="frontend"
-          FRONTEND_NS="test-demo-5"
+          FRONTEND_NS="test-demo-5-3tierapp"
           if [ -z "$FRONTEND_NS" ]; then
             FRONTEND_NS="${{ env.NAMESPACE }}"
           fi
@@ -241,14 +209,14 @@ jobs:
           REGION: "eastus"
           ENVIRONMENT: "dev"
           NAMESPACE: ${{ env.NAMESPACE }}
-          PROJECT_NAME: "test-demo-5"
+          PROJECT_NAME: "test-demo-5-3tierapp"
           DEPLOYMENT_STRATEGY: "rolling"
           COMMIT_SHA: ${{ github.sha }}
           RUN_ID: ${{ github.run_id }}
           JOB_STATUS: ${{ job.status }}
           PUBLIC_URL: ${{ env.URL }}
-          INFRA_OUTPUTS_JSON: '{"endpoints": [{"name": "frontend", "is_frontend": true, "ports": [80, 8080]},{"name": "api-gateway", "is_frontend": false, "is_public_entrypoint": true, "ports": [8080]},{"name": "user-service", "is_frontend": false, "ports": [8080, 8081]},{"name": "order-service", "is_frontend": false, "ports": [8080, 8083]},{"name": "payment-service", "is_frontend": false, "ports": [8080, 8084]},{"name": "product-service", "is_frontend": false, "ports": [8080, 8082]}]}'
-          DB_CONFIG_JSON: '{"POSTGRES_DB": "post_76rls3", "POSTGRES_PASSWORD": "ecgWkKBBc2*1JJjvvb!dNS5%", "POSTGRES_USER": "post_bz397l"}'
+          INFRA_OUTPUTS_JSON: '{"endpoints": [{"name": "backend", "is_frontend": false, "ports": [8080]},{"name": "frontend", "is_frontend": true, "ports": [80]}]}'
+          DB_CONFIG_JSON: '{"POSTGRES_DB": "post_u3zg96", "POSTGRES_PASSWORD": "y2XkyL4f%^0\u0026#YwYXhe5C64W", "POSTGRES_USER": "post_ikly4g"}'
         run: |
           echo "Saving deployment execution outputs directly to database via DATABASE_URL..."
           if [ -z "$DATABASE_URL" ]; then

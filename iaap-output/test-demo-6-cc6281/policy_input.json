@@ -1,0 +1,57 @@
+{
+  "vnet_name": "test-demo-6-network",
+  "address_space": [
+    "10.0.0.0/16"
+  ],
+  "region": "eastus",
+  "subnets": [
+    {
+      "name": "app-subnet",
+      "cidr_block": "10.0.1.0/24",
+      "type": "private"
+    },
+    {
+      "name": "db-subnet",
+      "cidr_block": "10.0.2.0/24",
+      "type": "private"
+    },
+    {
+      "name": "ingress-subnet",
+      "cidr_block": "10.0.3.0/24",
+      "type": "public"
+    }
+  ],
+  "resource_group": "AZET-RG-Daas-Platform",
+  "tags": {
+    "ManagedBy": "IAAP",
+    "environment": "prod",
+    "owner": "user@company.com",
+    "project": "test-demo-6",
+    "job_id": "cc628157-e618-4185-85f4-11a089be9bf8",
+    "project_folder": "test-demo-6-cc6281"
+  },
+  "cluster_name": "test-demo-6-aks",
+  "kubernetes_version": "1.34",
+  "node_count": "1",
+  "node_vm_size": "Standard_D2s_v3",
+  "os_disk_size_gb": "30",
+  "enable_auto_scaling": false,
+  "high_availability": false,
+  "subnet_name": "db-subnet",
+  "min_count": 1,
+  "max_count": 5,
+  "server_name": "test-demo-6-db",
+  "storage_mb": "32768",
+  "engine": "PostgreSQL",
+  "sku_name": "standard",
+  "sku": "Standard",
+  "backup_retention_days": "14",
+  "vault_name": "test-demo-6-kv-cc6281",
+  "soft_delete_retention_days": 90,
+  "registry_name": "testdemo6acrcc6281",
+  "admin_enabled": "False",
+  "frontend_repo": "test-demo-6-frontend",
+  "backend_repo": "test-demo-6-backend",
+  "_provider": "azure",
+  "_resource_type": "kubernetes_service"
+}

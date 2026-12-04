@@ -1,0 +1,209 @@
+# ============================================================
+# DaaS Generated values.yaml for test-demo-5
+# Override at deploy time with:
+#   helm upgrade --install test-demo-5 ./helm -f values-prod.yaml
+#   or per-value: --set global.namespace=my-namespace
+# ============================================================
+
+global:
+  # Target namespace — defaults to project name
+  namespace: "test-demo-5"
+  # Container registry base URL
+  registry: "azdaasdeployment.azurecr.io"
+  # Ingress hostname
+  ingressHost: "test-demo-5.local"
+  # Deployment strategy: rolling | blue-green | canary
+  deploymentStrategy: "rolling"
+  # Environment label
+  environment: "dev"
+  azureWorkloadIdentityClientId: ""
+  secretProviderClass: ""
+
+# ── Service Account ──────────────────────────────────────
+serviceAccount:
+  create: true
+  name: "test-demo-5-sa"
+  labels: {}
+  annotations:
+    
+
+imagePullSecrets: []
+
+# ── Resources ────────────────────────────────────────────
+resources:
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts and applications run on clusters
+  # with insufficient resources.
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+# ── Node Scheduling Defaults ─────────────────────────────
+nodeSelector:
+  kubernetes.io/os: linux
+
+tolerations: []
+
+# ── Application Services ─────────────────────────────────
+services:
+  
+  backend:
+    namespace: "test-demo-5"
+    enabled: true
+    serviceName: "backend"
+    serviceType: "ClusterIP"
+    containerPort: 8080
+    replicaCount: 2
+    
+    
+    nodeSelector:
+      kubernetes.io/os: "linux"
+    tolerations:
+      
+      []
+      
+    image:
+      repository: "azdaasdeployment.azurecr.io/backend"
+      tag: "sha-640ae16f"
+      pullPolicy: IfNotPresent
+    ports:
+      
+      
+      - 8080
+      
+      
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "250m"
+        memory: "512Mi"
+    env:
+      
+      
+      DB_HOST: ""
+      
+      
+      
+      DB_NAME: ""
+      
+      
+      
+      DB_PORT: ""
+      
+      
+      
+      DB_USER: ""
+      
+      
+      
+      FRONTEND_ORIGIN: ""
+      
+      
+      
+      
+  
+  frontend:
+    namespace: "test-demo-5"
+    enabled: true
+    serviceName: "frontend"
+    serviceType: "LoadBalancer"
+    containerPort: 80
+    replicaCount: 2
+    
+    
+    nodeSelector:
+      kubernetes.io/os: "linux"
+    tolerations:
+      
+      []
+      
+    image:
+      repository: "azdaasdeployment.azurecr.io/frontend"
+      tag: "sha-640ae16f"
+      pullPolicy: IfNotPresent
+    ports:
+      
+      
+      - 80
+      
+      
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "200m"
+        memory: "512Mi"
+    env:
+      
+  
+
+# ── Database ─────────────────────────────────────────────
+
+database:
+  enabled: true
+  inCluster: true
+  connectionString: "postgresql://post_2csr7o:0Ujh^7nL0RKSwOQKANFKqT4D@postgresql-db:5432/post_dwu2nh"
+  host: "postgresql-db"
+  port: 5432
+  name: "postgresql"
+  user: "postgres"
+  password: "0Ujh^7nL0RKSwOQKANFKqT4D"
+  migrations:
+    enabled: true
+    command: []
+  
+  engine: "postgresql"
+  image:
+    repository: "postgres"
+    tag: "15-alpine"
+    pullPolicy: IfNotPresent
+  storage:
+    size: "10Gi"
+    storageClassName: "managed-csi"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "250m"
+      memory: "256Mi"
+  auth:
+    
+    POSTGRES_DB: "post_dwu2nh"
+    
+    POSTGRES_USER: "post_2csr7o"
+    
+    POSTGRES_PASSWORD: "0Ujh^7nL0RKSwOQKANFKqT4D"
+    
+  
+
+
+
+
+
+
+  
+
+
+
+# ── Ingress ──────────────────────────────────────────────
+ingress:
+  enabled: false
+  className: "azure-application-gateway"
+  host: "test-demo-5.local"
+  path: "/"
+  tls: false
+  tlsSecretName: "test-demo-5-tls-secret"
+
+# ── Autoscaling ──────────────────────────────────────────
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80

@@ -1,0 +1,174 @@
+# ============================================================
+# DaaS Generated values.yaml for test-demo-6-dotnetapp
+# Override at deploy time with:
+#   helm upgrade --install test-demo-6-dotnetapp ./helm -f values-prod.yaml
+#   or per-value: --set global.namespace=my-namespace
+# ============================================================
+
+global:
+  # Target namespace — defaults to project name
+  namespace: "test-demo-6-dotnetapp"
+  # Container registry base URL
+  registry: "testdemo6acrcc6281.azurecr.io"
+  # Ingress hostname
+  ingressHost: "test-demo-6-dotnetapp.local"
+  # Deployment strategy: rolling | blue-green | canary
+  deploymentStrategy: "rolling"
+  # Environment label
+  environment: "dev"
+  azureWorkloadIdentityClientId: ""
+  secretProviderClass: ""
+
+# ── Service Account ──────────────────────────────────────
+serviceAccount:
+  create: true
+  name: "test-demo-6-dotnetapp-sa"
+  labels: {}
+  annotations:
+    
+
+imagePullSecrets: []
+
+# ── Resources ────────────────────────────────────────────
+resources:
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts and applications run on clusters
+  # with insufficient resources.
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+# ── Node Scheduling Defaults ─────────────────────────────
+nodeSelector:
+  kubernetes.io/os: linux
+
+tolerations: []
+
+# ── Application Services ─────────────────────────────────
+services:
+  
+  electronicequipmentangular:
+    namespace: "test-demo-6-dotnetapp"
+    enabled: true
+    serviceName: "electronicequipmentangular"
+    serviceType: "LoadBalancer"
+    containerPort: 80
+    replicaCount: 2
+    nodeSelector:
+      kubernetes.io/os: "linux"
+    tolerations:
+      
+      []
+      
+    image:
+      repository: "testdemo6acrcc6281.azurecr.io/electronicequipmentangular"
+      tag: "sha-3938cfb8"
+      pullPolicy: IfNotPresent
+    ports:
+      
+      
+      - 80
+      
+      
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "200m"
+        memory: "512Mi"
+    env:
+      
+  
+  electriceqpmentdotnetcoreapi:
+    namespace: "test-demo-6-dotnetapp"
+    enabled: true
+    serviceName: "electriceqpmentdotnetcoreapi"
+    serviceType: "ClusterIP"
+    containerPort: 80
+    replicaCount: 2
+    nodeSelector:
+      kubernetes.io/os: "linux"
+    tolerations:
+      
+      []
+      
+    image:
+      repository: "testdemo6acrcc6281.azurecr.io/electriceqpmentdotnetcoreapi"
+      tag: "sha-3938cfb8"
+      pullPolicy: IfNotPresent
+    ports:
+      
+      
+      - 80
+      
+      
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "500m"
+        memory: "512Mi"
+    env:
+      
+  
+
+# ── Database ─────────────────────────────────────────────
+
+database:
+  enabled: true
+  inCluster: true
+  connectionString: ""
+  host: ""
+  port: 5432
+  name: "appdb"
+  user: "pgadmin"
+  password: "*q3keikim3aE8r8tjg#Lb2S^"
+  migrations:
+    enabled: false
+  
+  engine: "postgresql"
+  image:
+    repository: "postgres"
+    tag: "15-alpine"
+    pullPolicy: IfNotPresent
+  storage:
+    size: "10Gi"
+    storageClassName: "managed-csi"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "250m"
+      memory: "256Mi"
+  auth:
+    
+    POSTGRES_DB: "post_gzudxa"
+    
+    POSTGRES_USER: "post_ltbro9"
+    
+    POSTGRES_PASSWORD: "*q3keikim3aE8r8tjg#Lb2S^"
+    
+  
+
+
+# ── Ingress ──────────────────────────────────────────────
+ingress:
+  enabled: false
+  className: "azure-application-gateway"
+  host: "test-demo-6-dotnetapp.local"
+  path: "/"
+  tls: false
+  tlsSecretName: "test-demo-6-dotnetapp-tls-secret"
+
+# ── Autoscaling ──────────────────────────────────────────
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80

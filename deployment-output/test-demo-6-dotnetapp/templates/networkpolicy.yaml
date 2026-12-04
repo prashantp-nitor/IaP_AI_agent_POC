@@ -1,0 +1,378 @@
+# Standard Kubernetes NetworkPolicies
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: test-demo-6-dotnetapp
+  labels:
+    app.kubernetes.io/name: test-demo-6-dotnetapp
+    app.kubernetes.io/managed-by: daas
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-coredns-egress
+  namespace: test-demo-6-dotnetapp
+  labels:
+    app.kubernetes.io/name: test-demo-6-dotnetapp
+    app.kubernetes.io/managed-by: daas
+spec:
+  podSelector: {}
+  policyTypes:
+    - Egress
+  egress:
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: angular-network-policy
+  namespace: test-demo-6-dotnetapp
+  labels:
+    app.kubernetes.io/name: test-demo-6-dotnetapp
+    app.kubernetes.io/managed-by: daas
+spec:
+  podSelector:
+    matchLabels:
+      app: angular
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+
+    - from:
+        - ipBlock:
+            cidr: 168.63.129.16/32
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        
+        - protocol: TCP
+          port: 80
+        
+
+
+
+
+
+
+
+
+
+  egress:
+
+
+
+
+
+
+
+
+
+
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+
+
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: dotnetcoreapi-network-policy
+  namespace: test-demo-6-dotnetapp
+  labels:
+    app.kubernetes.io/name: test-demo-6-dotnetapp
+    app.kubernetes.io/managed-by: daas
+spec:
+  podSelector:
+    matchLabels:
+      app: dotnetcoreapi
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+
+    - from:
+        - ipBlock:
+            cidr: 168.63.129.16/32
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        
+        - protocol: TCP
+          port: 80
+        
+
+
+
+
+
+
+
+
+
+  egress:
+
+
+
+
+
+
+
+
+
+
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+
+
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: electronicequipmentangular-network-policy
+  namespace: test-demo-6-dotnetapp
+  labels:
+    app.kubernetes.io/name: test-demo-6-dotnetapp
+    app.kubernetes.io/managed-by: daas
+spec:
+  podSelector:
+    matchLabels:
+      app: electronicequipmentangular
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+
+    - from:
+        - namespaceSelector: {}
+      ports:
+        
+        - protocol: TCP
+          port: 80
+        
+
+    - from:
+        - ipBlock:
+            cidr: 168.63.129.16/32
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        
+        - protocol: TCP
+          port: 80
+        
+
+
+
+
+
+
+
+
+
+  egress:
+
+
+
+
+
+
+
+
+
+
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: electriceqpmentdotnetcoreapi-network-policy
+  namespace: test-demo-6-dotnetapp
+  labels:
+    app.kubernetes.io/name: test-demo-6-dotnetapp
+    app.kubernetes.io/managed-by: daas
+spec:
+  podSelector:
+    matchLabels:
+      app: electriceqpmentdotnetcoreapi
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+
+    - from:
+        - ipBlock:
+            cidr: 168.63.129.16/32
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        
+        - protocol: TCP
+          port: 80
+        
+
+
+
+
+
+
+
+
+
+  egress:
+
+
+
+
+
+
+
+
+
+
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+
+
+
+
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: database-network-policy
+  namespace: test-demo-6-dotnetapp
+  labels:
+    app.kubernetes.io/name: test-demo-6-dotnetapp
+    app.kubernetes.io/managed-by: daas
+spec:
+  podSelector:
+    matchLabels:
+      app: database
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+
+
+
+
+
+
+
+
+
+    - from:
+        - ipBlock:
+            cidr: 168.63.129.16/32
+        - ipBlock:
+            cidr: 10.0.0.0/8
+        - ipBlock:
+            cidr: 172.16.0.0/12
+        - ipBlock:
+            cidr: 192.168.0.0/16
+      ports:
+        - protocol: TCP
+          port: 5432
+  egress:
+    - to:
+        - namespaceSelector: {}
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

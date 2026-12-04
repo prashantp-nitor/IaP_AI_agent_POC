@@ -1,0 +1,30 @@
+{{- if .Values.ingress.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ index .Values.services "electronicequipmentangular" "serviceName" | default "test-demo-6-dotnetapp" }}-ingress
+  namespace: {{ index .Values.services "electronicequipmentangular" "namespace" | default .Release.Namespace }}
+  annotations:
+    appgw.ingress.kubernetes.io/ssl-redirect: "false"
+spec:
+  ingressClassName: {{ .Values.ingress.className | default "azure-application-gateway" }}
+  {{- if .Values.ingress.tls }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.host }}
+      secretName: {{ .Values.ingress.tlsSecretName | default "test-demo-6-dotnetapp-tls-secret" }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          
+          - path: {{ .Values.ingress.path | default "/" }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ index .Values.services "electronicequipmentangular" "serviceName" | default "electronicequipmentangular" }}
+                port:
+                  number: {{ index .Values.services "electronicequipmentangular" "containerPort" | default 80 }}
+          
+{{- end }}

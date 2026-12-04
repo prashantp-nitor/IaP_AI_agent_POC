@@ -1,0 +1,206 @@
+# Standard Rolling Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ index .Values.services "electronicequipmentangular" "serviceName" | default "electronicequipmentangular" }}
+  namespace: {{ index .Values.services "electronicequipmentangular" "namespace" | default .Release.Namespace }}
+  labels:
+    app: electronicequipmentangular
+spec:
+  replicas: {{ index .Values.services "electronicequipmentangular" "replicaCount" | default 2 }}
+  selector:
+    matchLabels:
+      app: electronicequipmentangular
+  template:
+    metadata:
+      labels:
+        app: electronicequipmentangular
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "test-demo-6-dotnetapp.name" .)) }}
+      {{- if gt (len .Values.imagePullSecrets) 0 }}
+      imagePullSecrets:
+        {{- range $secretName := .Values.imagePullSecrets }}
+        - name: {{ $secretName }}
+        {{- end }}
+      {{- else }}
+      imagePullSecrets:
+        - name: acr-pull-secret
+      {{- end }}
+      containers:
+        - name: electronicequipmentangular
+          image: "{{ index .Values.services "electronicequipmentangular" "image" "repository" }}:{{ index .Values.services "electronicequipmentangular" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "electronicequipmentangular" "image" "pullPolicy" }}"
+          
+          ports:
+            
+            - containerPort: {{ index .Values.services "electronicequipmentangular" "containerPort" | default 80 }}
+              name: http
+            
+          
+          
+          resources:
+            requests:
+              cpu: "{{ index .Values.services "electronicequipmentangular" "resources" "requests" "cpu" | default "100m" }}"
+              memory: "{{ index .Values.services "electronicequipmentangular" "resources" "requests" "memory" | default "128Mi" }}"
+            limits:
+              cpu: "{{ index .Values.services "electronicequipmentangular" "resources" "limits" "cpu" | default "200m" }}"
+              memory: "{{ index .Values.services "electronicequipmentangular" "resources" "limits" "memory" | default "512Mi" }}"
+          {{- if .Values.global.secretProviderClass }}
+          volumeMounts:
+            - name: secrets-store-inline
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+          {{- end }}
+      {{- if .Values.global.secretProviderClass }}
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.global.secretProviderClass | quote }}
+      {{- end }}
+      {{- $svcNodeSelector := index .Values.services "electronicequipmentangular" "nodeSelector" }}
+      {{- if or $svcNodeSelector .Values.nodeSelector }}
+      nodeSelector:
+        {{- if $svcNodeSelector }}
+        {{- toYaml $svcNodeSelector | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      {{- $svcTolerations := index .Values.services "electronicequipmentangular" "tolerations" }}
+      {{- if or $svcTolerations .Values.tolerations }}
+      tolerations:
+        {{- if $svcTolerations }}
+        {{- toYaml $svcTolerations | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.tolerations | nindent 8 }}
+        {{- end }}
+      {{- end }}
+---
+# Standard Rolling Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ index .Values.services "electriceqpmentdotnetcoreapi" "serviceName" | default "electriceqpmentdotnetcoreapi" }}
+  namespace: {{ index .Values.services "electriceqpmentdotnetcoreapi" "namespace" | default .Release.Namespace }}
+  labels:
+    app: electriceqpmentdotnetcoreapi
+spec:
+  replicas: {{ index .Values.services "electriceqpmentdotnetcoreapi" "replicaCount" | default 2 }}
+  selector:
+    matchLabels:
+      app: electriceqpmentdotnetcoreapi
+  template:
+    metadata:
+      labels:
+        app: electriceqpmentdotnetcoreapi
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "test-demo-6-dotnetapp.name" .)) }}
+      {{- if gt (len .Values.imagePullSecrets) 0 }}
+      imagePullSecrets:
+        {{- range $secretName := .Values.imagePullSecrets }}
+        - name: {{ $secretName }}
+        {{- end }}
+      {{- else }}
+      imagePullSecrets:
+        - name: acr-pull-secret
+      {{- end }}
+      containers:
+        - name: electriceqpmentdotnetcoreapi
+          image: "{{ index .Values.services "electriceqpmentdotnetcoreapi" "image" "repository" }}:{{ index .Values.services "electriceqpmentdotnetcoreapi" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "electriceqpmentdotnetcoreapi" "image" "pullPolicy" }}"
+          
+          ports:
+            
+            - containerPort: {{ index .Values.services "electriceqpmentdotnetcoreapi" "containerPort" | default 80 }}
+              name: http
+            
+          
+          
+          env:
+            
+            - name: DATABASE_URL
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: DATABASE_URL
+              
+            
+            - name: DB_HOST
+              
+              value: "postgresql-db"
+              
+            
+            - name: DB_PORT
+              
+              value: "5432"
+              
+            
+            - name: DB_NAME
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_DB
+              
+            
+            - name: DB_USER
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_USER
+              
+            
+            - name: DB_PASSWORD
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_PASSWORD
+              
+            
+          
+          resources:
+            requests:
+              cpu: "{{ index .Values.services "electriceqpmentdotnetcoreapi" "resources" "requests" "cpu" | default "100m" }}"
+              memory: "{{ index .Values.services "electriceqpmentdotnetcoreapi" "resources" "requests" "memory" | default "128Mi" }}"
+            limits:
+              cpu: "{{ index .Values.services "electriceqpmentdotnetcoreapi" "resources" "limits" "cpu" | default "500m" }}"
+              memory: "{{ index .Values.services "electriceqpmentdotnetcoreapi" "resources" "limits" "memory" | default "512Mi" }}"
+          {{- if .Values.global.secretProviderClass }}
+          volumeMounts:
+            - name: secrets-store-inline
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+          {{- end }}
+      {{- if .Values.global.secretProviderClass }}
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.global.secretProviderClass | quote }}
+      {{- end }}
+      {{- $svcNodeSelector := index .Values.services "electriceqpmentdotnetcoreapi" "nodeSelector" }}
+      {{- if or $svcNodeSelector .Values.nodeSelector }}
+      nodeSelector:
+        {{- if $svcNodeSelector }}
+        {{- toYaml $svcNodeSelector | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      {{- $svcTolerations := index .Values.services "electriceqpmentdotnetcoreapi" "tolerations" }}
+      {{- if or $svcTolerations .Values.tolerations }}
+      tolerations:
+        {{- if $svcTolerations }}
+        {{- toYaml $svcTolerations | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.tolerations | nindent 8 }}
+        {{- end }}
+      {{- end }}

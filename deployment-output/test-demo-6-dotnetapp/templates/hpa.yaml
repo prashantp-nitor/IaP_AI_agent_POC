@@ -1,0 +1,53 @@
+{{- if .Values.autoscaling.enabled }}
+
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ index .Values.services "electronicequipmentangular" "serviceName" | default "electronicequipmentangular" }}-hpa
+  namespace: {{ index .Values.services "electronicequipmentangular" "namespace" | default .Release.Namespace }}
+  labels:
+    app: electronicequipmentangular
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ index .Values.services "electronicequipmentangular" "serviceName" | default "electronicequipmentangular" }}
+  minReplicas: {{ .Values.autoscaling.minReplicas | default 1 }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas | default 10 }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage | default 80 }}
+
+---
+
+
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ index .Values.services "electriceqpmentdotnetcoreapi" "serviceName" | default "electriceqpmentdotnetcoreapi" }}-hpa
+  namespace: {{ index .Values.services "electriceqpmentdotnetcoreapi" "namespace" | default .Release.Namespace }}
+  labels:
+    app: electriceqpmentdotnetcoreapi
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ index .Values.services "electriceqpmentdotnetcoreapi" "serviceName" | default "electriceqpmentdotnetcoreapi" }}
+  minReplicas: {{ .Values.autoscaling.minReplicas | default 1 }}
+  maxReplicas: {{ .Values.autoscaling.maxReplicas | default 10 }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ .Values.autoscaling.targetCPUUtilizationPercentage | default 80 }}
+
+
+
+{{- end }}

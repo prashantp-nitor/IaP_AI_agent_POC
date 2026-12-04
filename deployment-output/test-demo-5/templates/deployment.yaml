@@ -1,0 +1,1201 @@
+# Standard Rolling Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ index .Values.services "frontend" "serviceName" | default "frontend" }}
+  namespace: {{ index .Values.services "frontend" "namespace" | default .Release.Namespace }}
+  labels:
+    app: frontend
+spec:
+  replicas: {{ index .Values.services "frontend" "replicaCount" | default 2 }}
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "test-demo-5.name" .)) }}
+      {{- if gt (len .Values.imagePullSecrets) 0 }}
+      imagePullSecrets:
+        {{- range $secretName := .Values.imagePullSecrets }}
+        - name: {{ $secretName }}
+        {{- end }}
+      {{- else }}
+      imagePullSecrets:
+        - name: acr-pull-secret
+      {{- end }}
+      containers:
+        - name: frontend
+          image: "{{ index .Values.services "frontend" "image" "repository" }}:{{ index .Values.services "frontend" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "frontend" "image" "pullPolicy" }}"
+          
+          ports:
+            
+            - containerPort: {{ index .Values.services "frontend" "containerPort" | default 80 }}
+              name: http
+            
+            - containerPort: {{ index .Values.services "frontend" "containerPort" | default 8080 }}
+              name: port-8080
+            
+          
+          
+          env:
+            
+            - name: API_GATEWAY_URL
+              
+              value: ""
+              
+            
+            - name: NGINX_IMAGE
+              
+              value: ""
+              
+            
+            - name: NODE_IMAGE
+              
+              value: ""
+              
+            
+            - name: VITE_API_BASE_URL
+              
+              value: ""
+              
+            
+          
+          resources:
+            requests:
+              cpu: "{{ index .Values.services "frontend" "resources" "requests" "cpu" | default "80m" }}"
+              memory: "{{ index .Values.services "frontend" "resources" "requests" "memory" | default "128Mi" }}"
+            limits:
+              cpu: "{{ index .Values.services "frontend" "resources" "limits" "cpu" | default "200m" }}"
+              memory: "{{ index .Values.services "frontend" "resources" "limits" "memory" | default "512Mi" }}"
+          {{- if .Values.global.secretProviderClass }}
+          volumeMounts:
+            - name: secrets-store-inline
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+          {{- end }}
+      {{- if .Values.global.secretProviderClass }}
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.global.secretProviderClass | quote }}
+      {{- end }}
+      {{- $svcNodeSelector := index .Values.services "frontend" "nodeSelector" }}
+      {{- if or $svcNodeSelector .Values.nodeSelector }}
+      nodeSelector:
+        {{- if $svcNodeSelector }}
+        {{- toYaml $svcNodeSelector | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      {{- $svcTolerations := index .Values.services "frontend" "tolerations" }}
+      {{- if or $svcTolerations .Values.tolerations }}
+      tolerations:
+        {{- if $svcTolerations }}
+        {{- toYaml $svcTolerations | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.tolerations | nindent 8 }}
+        {{- end }}
+      {{- end }}
+---
+# Standard Rolling Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ index .Values.services "api-gateway" "serviceName" | default "api-gateway" }}
+  namespace: {{ index .Values.services "api-gateway" "namespace" | default .Release.Namespace }}
+  labels:
+    app: api-gateway
+spec:
+  replicas: {{ index .Values.services "api-gateway" "replicaCount" | default 2 }}
+  selector:
+    matchLabels:
+      app: api-gateway
+  template:
+    metadata:
+      labels:
+        app: api-gateway
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "test-demo-5.name" .)) }}
+      {{- if gt (len .Values.imagePullSecrets) 0 }}
+      imagePullSecrets:
+        {{- range $secretName := .Values.imagePullSecrets }}
+        - name: {{ $secretName }}
+        {{- end }}
+      {{- else }}
+      imagePullSecrets:
+        - name: acr-pull-secret
+      {{- end }}
+      containers:
+        - name: api-gateway
+          image: "{{ index .Values.services "api-gateway" "image" "repository" }}:{{ index .Values.services "api-gateway" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "api-gateway" "image" "pullPolicy" }}"
+          
+          ports:
+            
+            - containerPort: {{ index .Values.services "api-gateway" "containerPort" | default 8080 }}
+              name: http
+            
+          
+          
+          env:
+            
+            - name: CORS_ALLOWED_ORIGINS
+              
+              value: ""
+              
+            
+            - name: GATEWAY_BURST
+              
+              value: ""
+              
+            
+            - name: GATEWAY_LOGIN_BURST
+              
+              value: ""
+              
+            
+            - name: GATEWAY_LOGIN_RATE
+              
+              value: ""
+              
+            
+            - name: GATEWAY_RATE
+              
+              value: ""
+              
+            
+            - name: GATEWAY_TRUSTED_PROXY_HOPS
+              
+              value: ""
+              
+            
+            - name: JWT_ISSUER
+              
+              value: ""
+              
+            
+            - name: JWT_JWK_SET_URI
+              
+              value: ""
+              
+            
+            - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
+              
+              value: ""
+              
+            
+            - name: MAVEN_IMAGE
+              
+              value: ""
+              
+            
+            - name: ORDER_SERVICE_URL
+              
+              value: ""
+              
+            
+            - name: OTEL_EXPORTER_OTLP_TRACES_ENDPOINT
+              
+              value: ""
+              
+            
+            - name: PAYMENT_SERVICE_URL
+              
+              value: ""
+              
+            
+            - name: PRODUCT_SERVICE_URL
+              
+              value: ""
+              
+            
+            - name: REDIS_HOST
+              
+              value: ""
+              
+            
+            - name: REDIS_PASSWORD
+              
+              valueFrom:
+                secretKeyRef:
+                  name: api-gateway-secrets
+                  key: REDIS_PASSWORD
+              
+            
+            - name: REDIS_PORT
+              
+              value: ""
+              
+            
+            - name: RUNTIME_IMAGE
+              
+              value: ""
+              
+            
+            - name: SERVER_PORT
+              
+              value: ""
+              
+            
+            - name: TRACING_EXPORT_ENABLED
+              
+              value: ""
+              
+            
+            - name: TRACING_SAMPLE_PROBABILITY
+              
+              value: ""
+              
+            
+            - name: USER_SERVICE_URL
+              
+              value: ""
+              
+            
+            - name: DATABASE_URL
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: DATABASE_URL
+              
+            
+            - name: DB_HOST
+              
+              value: "postgresql-db"
+              
+            
+            - name: DB_PORT
+              
+              value: "5432"
+              
+            
+            - name: DB_NAME
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_DB
+              
+            
+            - name: DB_USER
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_USER
+              
+            
+            - name: DB_PASSWORD
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_PASSWORD
+              
+            
+          
+          resources:
+            requests:
+              cpu: "{{ index .Values.services "api-gateway" "resources" "requests" "cpu" | default "100m" }}"
+              memory: "{{ index .Values.services "api-gateway" "resources" "requests" "memory" | default "128Mi" }}"
+            limits:
+              cpu: "{{ index .Values.services "api-gateway" "resources" "limits" "cpu" | default "200m" }}"
+              memory: "{{ index .Values.services "api-gateway" "resources" "limits" "memory" | default "512Mi" }}"
+          {{- if .Values.global.secretProviderClass }}
+          volumeMounts:
+            - name: secrets-store-inline
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+          {{- end }}
+      {{- if .Values.global.secretProviderClass }}
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.global.secretProviderClass | quote }}
+      {{- end }}
+      {{- $svcNodeSelector := index .Values.services "api-gateway" "nodeSelector" }}
+      {{- if or $svcNodeSelector .Values.nodeSelector }}
+      nodeSelector:
+        {{- if $svcNodeSelector }}
+        {{- toYaml $svcNodeSelector | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      {{- $svcTolerations := index .Values.services "api-gateway" "tolerations" }}
+      {{- if or $svcTolerations .Values.tolerations }}
+      tolerations:
+        {{- if $svcTolerations }}
+        {{- toYaml $svcTolerations | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.tolerations | nindent 8 }}
+        {{- end }}
+      {{- end }}
+---
+# Standard Rolling Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ index .Values.services "user-service" "serviceName" | default "user-service" }}
+  namespace: {{ index .Values.services "user-service" "namespace" | default .Release.Namespace }}
+  labels:
+    app: user-service
+spec:
+  replicas: {{ index .Values.services "user-service" "replicaCount" | default 2 }}
+  selector:
+    matchLabels:
+      app: user-service
+  template:
+    metadata:
+      labels:
+        app: user-service
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "test-demo-5.name" .)) }}
+      {{- if gt (len .Values.imagePullSecrets) 0 }}
+      imagePullSecrets:
+        {{- range $secretName := .Values.imagePullSecrets }}
+        - name: {{ $secretName }}
+        {{- end }}
+      {{- else }}
+      imagePullSecrets:
+        - name: acr-pull-secret
+      {{- end }}
+      containers:
+        - name: user-service
+          image: "{{ index .Values.services "user-service" "image" "repository" }}:{{ index .Values.services "user-service" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "user-service" "image" "pullPolicy" }}"
+          
+          ports:
+            
+            - containerPort: {{ index .Values.services "user-service" "containerPort" | default 8080 }}
+              name: http
+            
+            - containerPort: {{ index .Values.services "user-service" "containerPort" | default 8081 }}
+              name: port-8081
+            
+          
+          
+          env:
+            
+            - name: DB_PASSWORD
+              
+              valueFrom:
+                secretKeyRef:
+                  name: user-service-secrets
+                  key: DB_PASSWORD
+              
+            
+            - name: DB_URL
+              
+              value: ""
+              
+            
+            - name: DB_USERNAME
+              
+              value: ""
+              
+            
+            - name: JWT_ISSUER
+              
+              value: ""
+              
+            
+            - name: JWT_JWK_SET_URI
+              
+              value: ""
+              
+            
+            - name: JWT_LOCAL_ISSUER
+              
+              value: ""
+              
+            
+            - name: JWT_PRIVATE_KEY
+              
+              valueFrom:
+                secretKeyRef:
+                  name: user-service-secrets
+                  key: JWT_PRIVATE_KEY
+              
+            
+            - name: JWT_TTL
+              
+              value: ""
+              
+            
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              
+              value: ""
+              
+            
+            - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
+              
+              value: ""
+              
+            
+            - name: MAVEN_IMAGE
+              
+              value: ""
+              
+            
+            - name: RUNTIME_IMAGE
+              
+              value: ""
+              
+            
+            - name: SEED_ADMIN_PASSWORD
+              
+              valueFrom:
+                secretKeyRef:
+                  name: user-service-secrets
+                  key: SEED_ADMIN_PASSWORD
+              
+            
+            - name: SEED_DATA_LOCATION
+              
+              value: ""
+              
+            
+            - name: SEED_USER_PASSWORD
+              
+              valueFrom:
+                secretKeyRef:
+                  name: user-service-secrets
+                  key: SEED_USER_PASSWORD
+              
+            
+            - name: SERVER_PORT
+              
+              value: ""
+              
+            
+            - name: USER_JIT_PROVISIONING
+              
+              value: ""
+              
+            
+            - name: DATABASE_URL
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: DATABASE_URL
+              
+            
+            - name: DB_HOST
+              
+              value: "postgresql-db"
+              
+            
+            - name: DB_PORT
+              
+              value: "5432"
+              
+            
+            - name: DB_NAME
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_DB
+              
+            
+            - name: DB_USER
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_USER
+              
+            
+          
+          resources:
+            requests:
+              cpu: "{{ index .Values.services "user-service" "resources" "requests" "cpu" | default "100m" }}"
+              memory: "{{ index .Values.services "user-service" "resources" "requests" "memory" | default "128Mi" }}"
+            limits:
+              cpu: "{{ index .Values.services "user-service" "resources" "limits" "cpu" | default "200m" }}"
+              memory: "{{ index .Values.services "user-service" "resources" "limits" "memory" | default "512Mi" }}"
+          {{- if .Values.global.secretProviderClass }}
+          volumeMounts:
+            - name: secrets-store-inline
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+          {{- end }}
+      {{- if .Values.global.secretProviderClass }}
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.global.secretProviderClass | quote }}
+      {{- end }}
+      {{- $svcNodeSelector := index .Values.services "user-service" "nodeSelector" }}
+      {{- if or $svcNodeSelector .Values.nodeSelector }}
+      nodeSelector:
+        {{- if $svcNodeSelector }}
+        {{- toYaml $svcNodeSelector | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      {{- $svcTolerations := index .Values.services "user-service" "tolerations" }}
+      {{- if or $svcTolerations .Values.tolerations }}
+      tolerations:
+        {{- if $svcTolerations }}
+        {{- toYaml $svcTolerations | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.tolerations | nindent 8 }}
+        {{- end }}
+      {{- end }}
+---
+# Standard Rolling Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ index .Values.services "order-service" "serviceName" | default "order-service" }}
+  namespace: {{ index .Values.services "order-service" "namespace" | default .Release.Namespace }}
+  labels:
+    app: order-service
+spec:
+  replicas: {{ index .Values.services "order-service" "replicaCount" | default 2 }}
+  selector:
+    matchLabels:
+      app: order-service
+  template:
+    metadata:
+      labels:
+        app: order-service
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "test-demo-5.name" .)) }}
+      {{- if gt (len .Values.imagePullSecrets) 0 }}
+      imagePullSecrets:
+        {{- range $secretName := .Values.imagePullSecrets }}
+        - name: {{ $secretName }}
+        {{- end }}
+      {{- else }}
+      imagePullSecrets:
+        - name: acr-pull-secret
+      {{- end }}
+      containers:
+        - name: order-service
+          image: "{{ index .Values.services "order-service" "image" "repository" }}:{{ index .Values.services "order-service" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "order-service" "image" "pullPolicy" }}"
+          
+          ports:
+            
+            - containerPort: {{ index .Values.services "order-service" "containerPort" | default 8080 }}
+              name: http
+            
+            - containerPort: {{ index .Values.services "order-service" "containerPort" | default 8083 }}
+              name: port-8083
+            
+          
+          
+          env:
+            
+            - name: DB_PASSWORD
+              
+              valueFrom:
+                secretKeyRef:
+                  name: order-service-secrets
+                  key: DB_PASSWORD
+              
+            
+            - name: DB_URL
+              
+              value: ""
+              
+            
+            - name: DB_USERNAME
+              
+              value: ""
+              
+            
+            - name: JWT_ISSUER
+              
+              value: ""
+              
+            
+            - name: JWT_JWK_SET_URI
+              
+              value: ""
+              
+            
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              
+              value: ""
+              
+            
+            - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
+              
+              value: ""
+              
+            
+            - name: MAVEN_IMAGE
+              
+              value: ""
+              
+            
+            - name: ORDER_EXPIRY_SWEEP_INTERVAL_MS
+              
+              value: ""
+              
+            
+            - name: ORDER_FREE_SHIPPING_THRESHOLD
+              
+              value: ""
+              
+            
+            - name: ORDER_PAYMENT_TIMEOUT
+              
+              value: ""
+              
+            
+            - name: ORDER_SHIPPING_FEE
+              
+              value: ""
+              
+            
+            - name: PAYMENT_SIMULATION_ENABLED
+              
+              value: ""
+              
+            
+            - name: PRODUCT_CONNECT_TIMEOUT
+              
+              value: ""
+              
+            
+            - name: PRODUCT_READ_TIMEOUT
+              
+              value: ""
+              
+            
+            - name: PRODUCT_SERVICE_URL
+              
+              value: ""
+              
+            
+            - name: RUNTIME_IMAGE
+              
+              value: ""
+              
+            
+            - name: SEED_DATA_LOCATION
+              
+              value: ""
+              
+            
+            - name: SERVER_PORT
+              
+              value: ""
+              
+            
+            - name: DATABASE_URL
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: DATABASE_URL
+              
+            
+            - name: DB_HOST
+              
+              value: "postgresql-db"
+              
+            
+            - name: DB_PORT
+              
+              value: "5432"
+              
+            
+            - name: DB_NAME
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_DB
+              
+            
+            - name: DB_USER
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_USER
+              
+            
+          
+          resources:
+            requests:
+              cpu: "{{ index .Values.services "order-service" "resources" "requests" "cpu" | default "100m" }}"
+              memory: "{{ index .Values.services "order-service" "resources" "requests" "memory" | default "128Mi" }}"
+            limits:
+              cpu: "{{ index .Values.services "order-service" "resources" "limits" "cpu" | default "200m" }}"
+              memory: "{{ index .Values.services "order-service" "resources" "limits" "memory" | default "512Mi" }}"
+          {{- if .Values.global.secretProviderClass }}
+          volumeMounts:
+            - name: secrets-store-inline
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+          {{- end }}
+      {{- if .Values.global.secretProviderClass }}
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.global.secretProviderClass | quote }}
+      {{- end }}
+      {{- $svcNodeSelector := index .Values.services "order-service" "nodeSelector" }}
+      {{- if or $svcNodeSelector .Values.nodeSelector }}
+      nodeSelector:
+        {{- if $svcNodeSelector }}
+        {{- toYaml $svcNodeSelector | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      {{- $svcTolerations := index .Values.services "order-service" "tolerations" }}
+      {{- if or $svcTolerations .Values.tolerations }}
+      tolerations:
+        {{- if $svcTolerations }}
+        {{- toYaml $svcTolerations | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.tolerations | nindent 8 }}
+        {{- end }}
+      {{- end }}
+---
+# Standard Rolling Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ index .Values.services "payment-service" "serviceName" | default "payment-service" }}
+  namespace: {{ index .Values.services "payment-service" "namespace" | default .Release.Namespace }}
+  labels:
+    app: payment-service
+spec:
+  replicas: {{ index .Values.services "payment-service" "replicaCount" | default 2 }}
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "test-demo-5.name" .)) }}
+      {{- if gt (len .Values.imagePullSecrets) 0 }}
+      imagePullSecrets:
+        {{- range $secretName := .Values.imagePullSecrets }}
+        - name: {{ $secretName }}
+        {{- end }}
+      {{- else }}
+      imagePullSecrets:
+        - name: acr-pull-secret
+      {{- end }}
+      containers:
+        - name: payment-service
+          image: "{{ index .Values.services "payment-service" "image" "repository" }}:{{ index .Values.services "payment-service" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "payment-service" "image" "pullPolicy" }}"
+          
+          ports:
+            
+            - containerPort: {{ index .Values.services "payment-service" "containerPort" | default 8080 }}
+              name: http
+            
+            - containerPort: {{ index .Values.services "payment-service" "containerPort" | default 8084 }}
+              name: port-8084
+            
+          
+          
+          env:
+            
+            - name: DB_PASSWORD
+              
+              valueFrom:
+                secretKeyRef:
+                  name: payment-service-secrets
+                  key: DB_PASSWORD
+              
+            
+            - name: DB_URL
+              
+              value: ""
+              
+            
+            - name: DB_USERNAME
+              
+              value: ""
+              
+            
+            - name: JWT_ISSUER
+              
+              value: ""
+              
+            
+            - name: JWT_JWK_SET_URI
+              
+              value: ""
+              
+            
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              
+              value: ""
+              
+            
+            - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
+              
+              value: ""
+              
+            
+            - name: MAVEN_IMAGE
+              
+              value: ""
+              
+            
+            - name: MOCK_GATEWAY_CALLBACK_DELAY
+              
+              value: ""
+              
+            
+            - name: MOCK_GATEWAY_TIMEOUT_DELAY
+              
+              value: ""
+              
+            
+            - name: PAYMENT_GATEWAY_MAX_ATTEMPTS
+              
+              value: ""
+              
+            
+            - name: PAYMENT_GATEWAY_RETRY_DELAY
+              
+              value: ""
+              
+            
+            - name: PAYMENT_SIMULATION_ENABLED
+              
+              value: ""
+              
+            
+            - name: PAYMENT_WEBHOOK_SECRET
+              
+              valueFrom:
+                secretKeyRef:
+                  name: payment-service-secrets
+                  key: PAYMENT_WEBHOOK_SECRET
+              
+            
+            - name: RUNTIME_IMAGE
+              
+              value: ""
+              
+            
+            - name: SEED_DATA_LOCATION
+              
+              value: ""
+              
+            
+            - name: SERVER_PORT
+              
+              value: ""
+              
+            
+            - name: DATABASE_URL
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: DATABASE_URL
+              
+            
+            - name: DB_HOST
+              
+              value: "postgresql-db"
+              
+            
+            - name: DB_PORT
+              
+              value: "5432"
+              
+            
+            - name: DB_NAME
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_DB
+              
+            
+            - name: DB_USER
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_USER
+              
+            
+          
+          resources:
+            requests:
+              cpu: "{{ index .Values.services "payment-service" "resources" "requests" "cpu" | default "100m" }}"
+              memory: "{{ index .Values.services "payment-service" "resources" "requests" "memory" | default "128Mi" }}"
+            limits:
+              cpu: "{{ index .Values.services "payment-service" "resources" "limits" "cpu" | default "200m" }}"
+              memory: "{{ index .Values.services "payment-service" "resources" "limits" "memory" | default "512Mi" }}"
+          {{- if .Values.global.secretProviderClass }}
+          volumeMounts:
+            - name: secrets-store-inline
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+          {{- end }}
+      {{- if .Values.global.secretProviderClass }}
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.global.secretProviderClass | quote }}
+      {{- end }}
+      {{- $svcNodeSelector := index .Values.services "payment-service" "nodeSelector" }}
+      {{- if or $svcNodeSelector .Values.nodeSelector }}
+      nodeSelector:
+        {{- if $svcNodeSelector }}
+        {{- toYaml $svcNodeSelector | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      {{- $svcTolerations := index .Values.services "payment-service" "tolerations" }}
+      {{- if or $svcTolerations .Values.tolerations }}
+      tolerations:
+        {{- if $svcTolerations }}
+        {{- toYaml $svcTolerations | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.tolerations | nindent 8 }}
+        {{- end }}
+      {{- end }}
+---
+# Standard Rolling Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ index .Values.services "product-service" "serviceName" | default "product-service" }}
+  namespace: {{ index .Values.services "product-service" "namespace" | default .Release.Namespace }}
+  labels:
+    app: product-service
+spec:
+  replicas: {{ index .Values.services "product-service" "replicaCount" | default 2 }}
+  selector:
+    matchLabels:
+      app: product-service
+  template:
+    metadata:
+      labels:
+        app: product-service
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name | default (printf "%s-sa" (include "test-demo-5.name" .)) }}
+      {{- if gt (len .Values.imagePullSecrets) 0 }}
+      imagePullSecrets:
+        {{- range $secretName := .Values.imagePullSecrets }}
+        - name: {{ $secretName }}
+        {{- end }}
+      {{- else }}
+      imagePullSecrets:
+        - name: acr-pull-secret
+      {{- end }}
+      containers:
+        - name: product-service
+          image: "{{ index .Values.services "product-service" "image" "repository" }}:{{ index .Values.services "product-service" "image" "tag" }}"
+          imagePullPolicy: "{{ index .Values.services "product-service" "image" "pullPolicy" }}"
+          
+          ports:
+            
+            - containerPort: {{ index .Values.services "product-service" "containerPort" | default 8080 }}
+              name: http
+            
+            - containerPort: {{ index .Values.services "product-service" "containerPort" | default 8082 }}
+              name: port-8082
+            
+          
+          
+          env:
+            
+            - name: CACHE_TYPE
+              
+              value: ""
+              
+            
+            - name: DB_PASSWORD
+              
+              valueFrom:
+                secretKeyRef:
+                  name: product-service-secrets
+                  key: DB_PASSWORD
+              
+            
+            - name: DB_URL
+              
+              value: ""
+              
+            
+            - name: DB_USERNAME
+              
+              value: ""
+              
+            
+            - name: JWT_ISSUER
+              
+              value: ""
+              
+            
+            - name: JWT_JWK_SET_URI
+              
+              value: ""
+              
+            
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              
+              value: ""
+              
+            
+            - name: LOGGING_STRUCTURED_FORMAT_CONSOLE
+              
+              value: ""
+              
+            
+            - name: MAVEN_IMAGE
+              
+              value: ""
+              
+            
+            - name: PRODUCT_CACHE_TTL
+              
+              value: ""
+              
+            
+            - name: REDIS_HOST
+              
+              value: ""
+              
+            
+            - name: REDIS_PASSWORD
+              
+              valueFrom:
+                secretKeyRef:
+                  name: product-service-secrets
+                  key: REDIS_PASSWORD
+              
+            
+            - name: REDIS_PORT
+              
+              value: ""
+              
+            
+            - name: RUNTIME_IMAGE
+              
+              value: ""
+              
+            
+            - name: SEED_DATA_LOCATION
+              
+              value: ""
+              
+            
+            - name: SERVER_PORT
+              
+              value: ""
+              
+            
+            - name: DATABASE_URL
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: DATABASE_URL
+              
+            
+            - name: DB_HOST
+              
+              value: "postgresql-db"
+              
+            
+            - name: DB_PORT
+              
+              value: "5432"
+              
+            
+            - name: DB_NAME
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_DB
+              
+            
+            - name: DB_USER
+              
+              valueFrom:
+                secretKeyRef:
+                  name: postgresql-db-secret
+                  key: POSTGRES_USER
+              
+            
+          
+          resources:
+            requests:
+              cpu: "{{ index .Values.services "product-service" "resources" "requests" "cpu" | default "100m" }}"
+              memory: "{{ index .Values.services "product-service" "resources" "requests" "memory" | default "128Mi" }}"
+            limits:
+              cpu: "{{ index .Values.services "product-service" "resources" "limits" "cpu" | default "200m" }}"
+              memory: "{{ index .Values.services "product-service" "resources" "limits" "memory" | default "512Mi" }}"
+          {{- if .Values.global.secretProviderClass }}
+          volumeMounts:
+            - name: secrets-store-inline
+              mountPath: "/mnt/secrets-store"
+              readOnly: true
+          {{- end }}
+      {{- if .Values.global.secretProviderClass }}
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: {{ .Values.global.secretProviderClass | quote }}
+      {{- end }}
+      {{- $svcNodeSelector := index .Values.services "product-service" "nodeSelector" }}
+      {{- if or $svcNodeSelector .Values.nodeSelector }}
+      nodeSelector:
+        {{- if $svcNodeSelector }}
+        {{- toYaml $svcNodeSelector | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      {{- $svcTolerations := index .Values.services "product-service" "tolerations" }}
+      {{- if or $svcTolerations .Values.tolerations }}
+      tolerations:
+        {{- if $svcTolerations }}
+        {{- toYaml $svcTolerations | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.tolerations | nindent 8 }}
+        {{- end }}
+      {{- end }}

@@ -1,0 +1,676 @@
+# ============================================================
+# DaaS Generated values.yaml for test-demo-5
+# Override at deploy time with:
+#   helm upgrade --install test-demo-5 ./helm -f values-prod.yaml
+#   or per-value: --set global.namespace=my-namespace
+# ============================================================
+
+global:
+  # Target namespace — defaults to project name
+  namespace: "test-demo-5"
+  # Container registry base URL
+  registry: "testdemo5acrc2167d.azurecr.io"
+  # Ingress hostname
+  ingressHost: "test-demo-5.local"
+  # Deployment strategy: rolling | blue-green | canary
+  deploymentStrategy: "rolling"
+  # Environment label
+  environment: "dev"
+  azureWorkloadIdentityClientId: ""
+  secretProviderClass: ""
+
+# ── Service Account ──────────────────────────────────────
+serviceAccount:
+  create: true
+  name: "test-demo-5-sa"
+  labels: {}
+  annotations:
+    
+
+imagePullSecrets: []
+
+# ── Resources ────────────────────────────────────────────
+resources:
+  # We usually recommend not to specify default resources and to leave this as a conscious
+  # choice for the user. This also increases chances charts and applications run on clusters
+  # with insufficient resources.
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+# ── Node Scheduling Defaults ─────────────────────────────
+nodeSelector:
+  kubernetes.io/os: linux
+
+tolerations: []
+
+# ── Application Services ─────────────────────────────────
+services:
+  
+  frontend:
+    namespace: "test-demo-5"
+    enabled: true
+    serviceName: "frontend"
+    serviceType: "LoadBalancer"
+    containerPort: 80
+    replicaCount: 2
+    nodeSelector:
+      kubernetes.io/os: "linux"
+    tolerations:
+      
+      []
+      
+    image:
+      repository: "testdemo5acrc2167d.azurecr.io/frontend"
+      tag: "sha-d3c19fcf"
+      pullPolicy: IfNotPresent
+    ports:
+      
+      
+      - 80
+      
+      - 8080
+      
+      
+    resources:
+      requests:
+        cpu: "80m"
+        memory: "128Mi"
+      limits:
+        cpu: "200m"
+        memory: "512Mi"
+    env:
+      
+      
+      API_GATEWAY_URL: ""
+      
+      
+      
+      NGINX_IMAGE: ""
+      
+      
+      
+      NODE_IMAGE: ""
+      
+      
+      
+      VITE_API_BASE_URL: ""
+      
+      
+  
+  api-gateway:
+    namespace: "test-demo-5"
+    enabled: true
+    serviceName: "api-gateway"
+    serviceType: "ClusterIP"
+    containerPort: 8080
+    replicaCount: 2
+    nodeSelector:
+      kubernetes.io/os: "linux"
+    tolerations:
+      
+      []
+      
+    image:
+      repository: "testdemo5acrc2167d.azurecr.io/api-gateway"
+      tag: "sha-d3c19fcf"
+      pullPolicy: IfNotPresent
+    ports:
+      
+      
+      - 8080
+      
+      
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "200m"
+        memory: "512Mi"
+    env:
+      
+      
+      CORS_ALLOWED_ORIGINS: ""
+      
+      
+      
+      GATEWAY_BURST: ""
+      
+      
+      
+      GATEWAY_LOGIN_BURST: ""
+      
+      
+      
+      GATEWAY_LOGIN_RATE: ""
+      
+      
+      
+      GATEWAY_RATE: ""
+      
+      
+      
+      GATEWAY_TRUSTED_PROXY_HOPS: ""
+      
+      
+      
+      JWT_ISSUER: ""
+      
+      
+      
+      JWT_JWK_SET_URI: ""
+      
+      
+      
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ""
+      
+      
+      
+      MAVEN_IMAGE: ""
+      
+      
+      
+      ORDER_SERVICE_URL: ""
+      
+      
+      
+      OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: ""
+      
+      
+      
+      PAYMENT_SERVICE_URL: ""
+      
+      
+      
+      PRODUCT_SERVICE_URL: ""
+      
+      
+      
+      REDIS_HOST: ""
+      
+      
+      
+      
+      
+      REDIS_PORT: ""
+      
+      
+      
+      RUNTIME_IMAGE: ""
+      
+      
+      
+      SERVER_PORT: ""
+      
+      
+      
+      TRACING_EXPORT_ENABLED: ""
+      
+      
+      
+      TRACING_SAMPLE_PROBABILITY: ""
+      
+      
+      
+      USER_SERVICE_URL: ""
+      
+      
+  
+  user-service:
+    namespace: "test-demo-5"
+    enabled: true
+    serviceName: "user-service"
+    serviceType: "ClusterIP"
+    containerPort: 8080
+    replicaCount: 2
+    nodeSelector:
+      kubernetes.io/os: "linux"
+    tolerations:
+      
+      []
+      
+    image:
+      repository: "testdemo5acrc2167d.azurecr.io/user-service"
+      tag: "sha-d3c19fcf"
+      pullPolicy: IfNotPresent
+    ports:
+      
+      
+      - 8080
+      
+      - 8081
+      
+      
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "200m"
+        memory: "512Mi"
+    env:
+      
+      
+      
+      
+      DB_URL: ""
+      
+      
+      
+      DB_USERNAME: ""
+      
+      
+      
+      JWT_ISSUER: ""
+      
+      
+      
+      JWT_JWK_SET_URI: ""
+      
+      
+      
+      JWT_LOCAL_ISSUER: ""
+      
+      
+      
+      
+      
+      JWT_TTL: ""
+      
+      
+      
+      KAFKA_BOOTSTRAP_SERVERS: ""
+      
+      
+      
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ""
+      
+      
+      
+      MAVEN_IMAGE: ""
+      
+      
+      
+      RUNTIME_IMAGE: ""
+      
+      
+      
+      
+      
+      SEED_DATA_LOCATION: ""
+      
+      
+      
+      
+      
+      SERVER_PORT: ""
+      
+      
+      
+      USER_JIT_PROVISIONING: ""
+      
+      
+  
+  order-service:
+    namespace: "test-demo-5"
+    enabled: true
+    serviceName: "order-service"
+    serviceType: "ClusterIP"
+    containerPort: 8080
+    replicaCount: 2
+    nodeSelector:
+      kubernetes.io/os: "linux"
+    tolerations:
+      
+      []
+      
+    image:
+      repository: "testdemo5acrc2167d.azurecr.io/order-service"
+      tag: "sha-d3c19fcf"
+      pullPolicy: IfNotPresent
+    ports:
+      
+      
+      - 8080
+      
+      - 8083
+      
+      
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "200m"
+        memory: "512Mi"
+    env:
+      
+      
+      
+      
+      DB_URL: ""
+      
+      
+      
+      DB_USERNAME: ""
+      
+      
+      
+      JWT_ISSUER: ""
+      
+      
+      
+      JWT_JWK_SET_URI: ""
+      
+      
+      
+      KAFKA_BOOTSTRAP_SERVERS: ""
+      
+      
+      
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ""
+      
+      
+      
+      MAVEN_IMAGE: ""
+      
+      
+      
+      ORDER_EXPIRY_SWEEP_INTERVAL_MS: ""
+      
+      
+      
+      ORDER_FREE_SHIPPING_THRESHOLD: ""
+      
+      
+      
+      ORDER_PAYMENT_TIMEOUT: ""
+      
+      
+      
+      ORDER_SHIPPING_FEE: ""
+      
+      
+      
+      PAYMENT_SIMULATION_ENABLED: ""
+      
+      
+      
+      PRODUCT_CONNECT_TIMEOUT: ""
+      
+      
+      
+      PRODUCT_READ_TIMEOUT: ""
+      
+      
+      
+      PRODUCT_SERVICE_URL: ""
+      
+      
+      
+      RUNTIME_IMAGE: ""
+      
+      
+      
+      SEED_DATA_LOCATION: ""
+      
+      
+      
+      SERVER_PORT: ""
+      
+      
+  
+  payment-service:
+    namespace: "test-demo-5"
+    enabled: true
+    serviceName: "payment-service"
+    serviceType: "ClusterIP"
+    containerPort: 8080
+    replicaCount: 2
+    nodeSelector:
+      kubernetes.io/os: "linux"
+    tolerations:
+      
+      []
+      
+    image:
+      repository: "testdemo5acrc2167d.azurecr.io/payment-service"
+      tag: "sha-d3c19fcf"
+      pullPolicy: IfNotPresent
+    ports:
+      
+      
+      - 8080
+      
+      - 8084
+      
+      
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "200m"
+        memory: "512Mi"
+    env:
+      
+      
+      
+      
+      DB_URL: ""
+      
+      
+      
+      DB_USERNAME: ""
+      
+      
+      
+      JWT_ISSUER: ""
+      
+      
+      
+      JWT_JWK_SET_URI: ""
+      
+      
+      
+      KAFKA_BOOTSTRAP_SERVERS: ""
+      
+      
+      
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ""
+      
+      
+      
+      MAVEN_IMAGE: ""
+      
+      
+      
+      MOCK_GATEWAY_CALLBACK_DELAY: ""
+      
+      
+      
+      MOCK_GATEWAY_TIMEOUT_DELAY: ""
+      
+      
+      
+      PAYMENT_GATEWAY_MAX_ATTEMPTS: ""
+      
+      
+      
+      PAYMENT_GATEWAY_RETRY_DELAY: ""
+      
+      
+      
+      PAYMENT_SIMULATION_ENABLED: ""
+      
+      
+      
+      
+      
+      RUNTIME_IMAGE: ""
+      
+      
+      
+      SEED_DATA_LOCATION: ""
+      
+      
+      
+      SERVER_PORT: ""
+      
+      
+  
+  product-service:
+    namespace: "test-demo-5"
+    enabled: true
+    serviceName: "product-service"
+    serviceType: "ClusterIP"
+    containerPort: 8080
+    replicaCount: 2
+    nodeSelector:
+      kubernetes.io/os: "linux"
+    tolerations:
+      
+      []
+      
+    image:
+      repository: "testdemo5acrc2167d.azurecr.io/product-service"
+      tag: "sha-d3c19fcf"
+      pullPolicy: IfNotPresent
+    ports:
+      
+      
+      - 8080
+      
+      - 8082
+      
+      
+    resources:
+      requests:
+        cpu: "100m"
+        memory: "128Mi"
+      limits:
+        cpu: "200m"
+        memory: "512Mi"
+    env:
+      
+      
+      CACHE_TYPE: ""
+      
+      
+      
+      
+      
+      DB_URL: ""
+      
+      
+      
+      DB_USERNAME: ""
+      
+      
+      
+      JWT_ISSUER: ""
+      
+      
+      
+      JWT_JWK_SET_URI: ""
+      
+      
+      
+      KAFKA_BOOTSTRAP_SERVERS: ""
+      
+      
+      
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: ""
+      
+      
+      
+      MAVEN_IMAGE: ""
+      
+      
+      
+      PRODUCT_CACHE_TTL: ""
+      
+      
+      
+      REDIS_HOST: ""
+      
+      
+      
+      
+      
+      REDIS_PORT: ""
+      
+      
+      
+      RUNTIME_IMAGE: ""
+      
+      
+      
+      SEED_DATA_LOCATION: ""
+      
+      
+      
+      SERVER_PORT: ""
+      
+      
+  
+
+# ── Database ─────────────────────────────────────────────
+
+database:
+  enabled: true
+  inCluster: true
+  connectionString: ""
+  host: ""
+  port: 5432
+  name: "appdb"
+  user: "pgadmin"
+  password: "ecgWkKBBc2*1JJjvvb!dNS5%"
+  migrations:
+    enabled: false
+  
+  engine: "postgresql"
+  image:
+    repository: "postgres"
+    tag: "15-alpine"
+    pullPolicy: IfNotPresent
+  storage:
+    size: "10Gi"
+    storageClassName: "managed-csi"
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "250m"
+      memory: "256Mi"
+  auth:
+    
+    POSTGRES_DB: "post_76rls3"
+    
+    POSTGRES_USER: "post_bz397l"
+    
+    POSTGRES_PASSWORD: "ecgWkKBBc2*1JJjvvb!dNS5%"
+    
+  
+
+
+# ── Ingress ──────────────────────────────────────────────
+ingress:
+  enabled: false
+  className: "azure-application-gateway"
+  host: "test-demo-5.local"
+  path: "/"
+  tls: false
+  tlsSecretName: "test-demo-5-tls-secret"
+
+# ── Autoscaling ──────────────────────────────────────────
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80

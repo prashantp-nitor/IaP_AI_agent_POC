@@ -1,4 +1,4 @@
-# DaaS CI Dispatch: 9a7bc567-f2ad-413e-84a1-a32ae1b9ebe5 @ 2026-12-04T11:32:55Z
+# DaaS CI Dispatch: a21e902f-cd1e-43c5-9627-6cbf295a8450 @ 2026-12-04T11:43:57Z
 name: CI Security Scan and Container Build
 
 on:
@@ -12,7 +12,7 @@ on:
       job_id:
         description: "DaaS Job ID"
         required: true
-        default: "9a7bc567-f2ad-413e-84a1-a32ae1b9ebe5"
+        default: "a21e902f-cd1e-43c5-9627-6cbf295a8450"
 
 permissions:
   id-token: write
@@ -21,11 +21,11 @@ permissions:
 
 env:
   REGISTRY: testdemo5acrc2167d.azurecr.io
-  NAMESPACE: test-demo-5-3tierapp
-  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/9a7bc567-f2ad-413e-84a1-a32ae1b9ebe5/source.zip?se=2026-12-04T12%3A32%3A55Z&sp=r&sv=2026-06-06&sr=b&sig=YA0MBVOtbJmC7reic6NOdmVhadsB3EYvXsNMIlBqTFE%3D"
-  JOB_ID: ${{ inputs.job_id || '9a7bc567-f2ad-413e-84a1-a32ae1b9ebe5' }}
+  NAMESPACE: test-demo-5--netapp
+  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/a21e902f-cd1e-43c5-9627-6cbf295a8450/source.zip?se=2026-12-04T12%3A43%3A57Z&sp=r&sv=2026-06-06&sr=b&sig=bAoJ/%2BQ4EVK8RIL27EQXK6IY66gSQOe47NFWJ4V4JkA%3D"
+  JOB_ID: ${{ inputs.job_id || 'a21e902f-cd1e-43c5-9627-6cbf295a8450' }}
   AZURE_SECURITY_REPORTS_CONTAINER: "security-reports"
-  PROJECT_PREFIX: "9A7BC567_F2AD_413E_84A1_A32AE1B9EBE5"
+  PROJECT_PREFIX: "A21E902F_CD1E_43C5_9627_6CBF295A8450"
 
 jobs:
   ci-security-and-build:
@@ -168,7 +168,7 @@ jobs:
           args: >
             
             
-            -Dsonar.projectKey=daas-9a7bc567-f2ad-413e-84a1-a32ae1b9ebe5
+            -Dsonar.projectKey=daas-a21e902f-cd1e-43c5-9627-6cbf295a8450
             -Dsonar.sources=${{ env.SONAR_SOURCES || '.' }}
             -Dsonar.exclusions=**/*.tf,deployment-output/**,.github/**
             -Dsonar.scm.exclusions.disabled=true
@@ -181,57 +181,64 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }}
           password: ${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }}
-
+      - name: Report skipped application service
+        env:
+          WARNING_MESSAGE: "Application service 'angular' skipped: no existing Dockerfile was discovered in its build context."
+        run: echo "::warning::$WARNING_MESSAGE"
+      - name: Report skipped application service
+        env:
+          WARNING_MESSAGE: "Application service 'dotnetcoreapi' skipped: no existing Dockerfile was discovered in its build context."
+        run: echo "::warning::$WARNING_MESSAGE"
       
-      - name: Build backend container image
+      - name: Build electronicequipmentangular container image
         uses: docker/build-push-action@v5
         with:
-          context: ./app/backend
-          file: ./app/backend/Dockerfile
+          context: ./app/ElectronicEquipmentAngular
+          file: ./app/ElectronicEquipmentAngular/Dockerfile
           push: false
           load: true
-          tags: ${{ env.REGISTRY }}/backend:sha-9a7bc567
+          tags: ${{ env.REGISTRY }}/electronicequipmentangular:sha-a21e902f
           
           
           
 
-      - name: Run Trivy Image Scan for backend (JSON & Summary)
+      - name: Run Trivy Image Scan for electronicequipmentangular (JSON & Summary)
         continue-on-error: true
         run: |
           mkdir -p security-reports
-          echo "Executing Trivy container image scan for backend..."
-          trivy image --format json --output security-reports/image-backend.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/backend:sha-9a7bc567 || true
-          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/backend:sha-9a7bc567 || true
+          echo "Executing Trivy container image scan for electronicequipmentangular..."
+          trivy image --format json --output security-reports/image-electronicequipmentangular.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/electronicequipmentangular:sha-a21e902f || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/electronicequipmentangular:sha-a21e902f || true
           sudo chmod -R 777 security-reports || true
 
-      - name: Push backend image
+      - name: Push electronicequipmentangular image
         run: |
-          docker push ${{ env.REGISTRY }}/backend:sha-9a7bc567
+          docker push ${{ env.REGISTRY }}/electronicequipmentangular:sha-a21e902f
       
-      - name: Build frontend container image
+      - name: Build electriceqpmentdotnetcoreapi container image
         uses: docker/build-push-action@v5
         with:
-          context: ./app/frontend
-          file: ./app/frontend/Dockerfile
+          context: ./app/ElectricEqpmentDotNetCoreAPI
+          file: ./app/ElectricEqpmentDotNetCoreAPI/Dockerfile
           push: false
           load: true
-          tags: ${{ env.REGISTRY }}/frontend:sha-9a7bc567
+          tags: ${{ env.REGISTRY }}/electriceqpmentdotnetcoreapi:sha-a21e902f
           
           
           
 
-      - name: Run Trivy Image Scan for frontend (JSON & Summary)
+      - name: Run Trivy Image Scan for electriceqpmentdotnetcoreapi (JSON & Summary)
         continue-on-error: true
         run: |
           mkdir -p security-reports
-          echo "Executing Trivy container image scan for frontend..."
-          trivy image --format json --output security-reports/image-frontend.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/frontend:sha-9a7bc567 || true
-          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/frontend:sha-9a7bc567 || true
+          echo "Executing Trivy container image scan for electriceqpmentdotnetcoreapi..."
+          trivy image --format json --output security-reports/image-electriceqpmentdotnetcoreapi.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/electriceqpmentdotnetcoreapi:sha-a21e902f || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/electriceqpmentdotnetcoreapi:sha-a21e902f || true
           sudo chmod -R 777 security-reports || true
 
-      - name: Push frontend image
+      - name: Push electriceqpmentdotnetcoreapi image
         run: |
-          docker push ${{ env.REGISTRY }}/frontend:sha-9a7bc567
+          docker push ${{ env.REGISTRY }}/electriceqpmentdotnetcoreapi:sha-a21e902f
       
 
       - name: Upload Security Reports to Azure Blob Storage

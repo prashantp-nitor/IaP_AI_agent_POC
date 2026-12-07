@@ -1,4 +1,4 @@
-# DaaS CI Dispatch: 62b5f03e-3150-47c0-8532-ce8fffd2e56e @ 2026-12-07T10:08:49Z
+# DaaS CI Dispatch: 62b5f03e-3150-47c0-8532-ce8fffd2e56e @ 2026-12-07T10:12:46Z
 name: CI Security Scan and Container Build
 
 on:
@@ -22,7 +22,7 @@ permissions:
 env:
   REGISTRY: ${{ secrets.ACR_NAME != '' && format('{0}.azurecr.io', secrets.ACR_NAME) || vars.ACR_NAME != '' && format('{0}.azurecr.io', vars.ACR_NAME) || '' }}
   NAMESPACE: twoservice-10
-  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/62b5f03e-3150-47c0-8532-ce8fffd2e56e/source.zip?se=2026-12-07T11%3A08%3A49Z&sp=r&sv=2026-06-06&sr=b&sig=3y0/L2Rrit%2BTBr6YA%2B2ZOpsW81Uy7kbYWTGls2ROPC4%3D"
+  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/62b5f03e-3150-47c0-8532-ce8fffd2e56e/source.zip?se=2026-12-07T11%3A12%3A46Z&sp=r&sv=2026-06-06&sr=b&sig=IjSzkmO6Exo36FEq6YNKNLpqhSIcGk4rPG%2BkrzLuITg%3D"
   JOB_ID: ${{ inputs.job_id || '62b5f03e-3150-47c0-8532-ce8fffd2e56e' }}
   AZURE_SECURITY_REPORTS_CONTAINER: "security-reports"
   PROJECT_PREFIX: "62B5F03E_3150_47C0_8532_CE8FFFD2E56E"

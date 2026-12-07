@@ -1,6 +1,6 @@
 {
   "job_id": "69420321-7ac0-45ac-b601-fe65e082d882",
-  "dispatched_at": "2026-12-07T09:27:14Z",
+  "dispatched_at": "2026-12-07T09:29:59Z",
   "target_cluster": "test-demo-6-aks",
   "resource_group": "AZET-RG-Daas-Platform",
   "namespace": "twoservice-64",

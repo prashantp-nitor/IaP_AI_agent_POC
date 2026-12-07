@@ -109,8 +109,7 @@ jobs:
                   val = subprocess.check_output(
                       ["az", "keyvault", "secret", "show", "--vault-name", kv_name, "--name", kv_sec, "--query", "value", "-o", "tsv"],
                       text=True,
-                  ).rstrip("
-")
+                  ).rstrip()
                   cmd.append(f"--from-literal={env_key}={val}")
               yaml_out = subprocess.check_output(cmd)
               subprocess.run(["kubectl", "apply", "-f", "-"], input=yaml_out, check=True)

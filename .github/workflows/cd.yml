@@ -8,18 +8,18 @@ on:
       - "networking"
       
     paths:
-      - "deployment-output/twoservice-09/**"
+      - "deployment-output/twoservice-10/**"
       - "deployment-output/**"
   workflow_dispatch:
     inputs:
       job_id:
         description: "DaaS Job ID"
         required: false
-        default: "1ceca833-b203-463c-9bfc-8f447021746c"
+        default: "62b5f03e-3150-47c0-8532-ce8fffd2e56e"
       image_tag:
         description: "Container Image Tag"
         required: false
-        default: "sha-1ceca833"
+        default: "sha-62b5f03e"
 
 permissions:
   id-token: write
@@ -27,8 +27,8 @@ permissions:
 
 env:
   REGISTRY: azdaasdeployment.azurecr.io
-  NAMESPACE: twoservice-09
-  JOB_ID: ${{ inputs.job_id || '1ceca833-b203-463c-9bfc-8f447021746c' }}
+  NAMESPACE: twoservice-10
+  JOB_ID: ${{ inputs.job_id || '62b5f03e-3150-47c0-8532-ce8fffd2e56e' }}
 
 jobs:
   deploy-to-kubernetes:
@@ -45,7 +45,7 @@ jobs:
       - name: Resolve Target Cluster & Key Vault
         id: resolve_target
         run: |
-          DEPLOY_TARGET_FILE="deployment-output/twoservice-09/.deploy-target"
+          DEPLOY_TARGET_FILE="deployment-output/twoservice-10/.deploy-target"
           if [ ! -f "$DEPLOY_TARGET_FILE" ]; then
             DEPLOY_TARGET_FILE="deployment-output/${{ env.NAMESPACE }}/.deploy-target"
           fi
@@ -100,10 +100,14 @@ jobs:
           kv_name = manifest.get("key_vault_name") or os.environ.get("KV_NAME", "")
           if not kv_name:
               raise SystemExit("Error: Azure Key Vault name could not be resolved.")
-          default_ns = manifest.get("namespace") or os.environ.get("NAMESPACE", "default")
+          default_ns = os.environ.get("NAMESPACE") or manifest.get("namespace") or "default"
           for entry in manifest.get("k8s_secrets", []):
               sec_name = entry["name"]
-              sec_ns = entry.get("namespace") or default_ns
+              sec_ns = os.environ.get("NAMESPACE") or entry.get("namespace") or default_ns
+              ns_yaml = subprocess.check_output(
+                  ["kubectl", "create", "namespace", sec_ns, "--dry-run=client", "-o", "yaml"]
+              )
+              subprocess.run(["kubectl", "apply", "-f", "-"], input=ns_yaml, check=True)
               cmd = ["kubectl", "create", "secret", "generic", sec_name, "--namespace", sec_ns, "--dry-run=client", "-o", "yaml"]
               for env_key, kv_sec in entry.get("keys", {}).items():
                   val = subprocess.check_output(
@@ -123,7 +127,7 @@ jobs:
         run: |
           PROJECT_DIR="${{ steps.resolve_target.outputs.project_dir }}"
           if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR" ]; then
-            PROJECT_DIR="deployment-output/twoservice-09"
+            PROJECT_DIR="deployment-output/twoservice-10"
           fi
           if [ ! -d "$PROJECT_DIR" ]; then
             PROJECT_DIR="deployment-output/${{ env.NAMESPACE }}"
@@ -142,22 +146,22 @@ jobs:
           fi
 
           for chart_path in $CHART_DIRS; do
-            CHART_NAME=$(yq e '.name' "$chart_path/Chart.yaml" 2>/dev/null || echo "twoservice-09")
+            CHART_NAME=$(yq e '.name' "$chart_path/Chart.yaml" 2>/dev/null || echo "twoservice-10")
             if [ -z "$CHART_NAME" ] || [ "$CHART_NAME" = "null" ]; then
-              CHART_NAME="twoservice-09"
+              CHART_NAME="twoservice-10"
             fi
             echo "=========================================="
             echo "Deploying Helm chart: $CHART_NAME from $chart_path"
             echo "=========================================="
 
-            helm upgrade --install "$CHART_NAME" "$chart_path" --namespace "${{ env.NAMESPACE }}" --create-namespace --set-string "global.registry=${{ env.REGISTRY }}" --set-string "global.deploymentStrategy=rolling" --set-string "services.backend.image.repository=${{ env.REGISTRY }}/backend" --set-string "services.backend.image.tag=${{ inputs.image_tag || 'sha-1ceca833' }}" --set-string "services.backend.namespace=twoservice-09" --set-string "services.frontend.image.repository=${{ env.REGISTRY }}/frontend" --set-string "services.frontend.image.tag=${{ inputs.image_tag || 'sha-1ceca833' }}" --set-string "services.frontend.namespace=twoservice-09" --timeout 5m0s
+            helm upgrade --install "$CHART_NAME" "$chart_path" --namespace "${{ env.NAMESPACE }}" --create-namespace --set-string "global.registry=${{ env.REGISTRY }}" --set-string "global.deploymentStrategy=rolling" --set-string "services.backend.image.repository=${{ env.REGISTRY }}/backend" --set-string "services.backend.image.tag=${{ inputs.image_tag || 'sha-62b5f03e' }}" --set-string "services.backend.namespace=twoservice-10" --set-string "services.frontend.image.repository=${{ env.REGISTRY }}/frontend" --set-string "services.frontend.image.tag=${{ inputs.image_tag || 'sha-62b5f03e' }}" --set-string "services.frontend.namespace=twoservice-10" --timeout 5m0s
           done
 
       - name: Wait for Frontend LoadBalancer IP
         run: |
           echo "Waiting for Frontend LoadBalancer external IP..."
           FRONTEND_SVC="frontend"
-          FRONTEND_NS="twoservice-09"
+          FRONTEND_NS="twoservice-10"
           if [ -z "$FRONTEND_NS" ]; then
             FRONTEND_NS="${{ env.NAMESPACE }}"
           fi
@@ -188,7 +192,7 @@ jobs:
         run: |
           echo "Retrieving public IP/hostname from frontend service..."
           FRONTEND_SVC="frontend"
-          FRONTEND_NS="twoservice-09"
+          FRONTEND_NS="twoservice-10"
           if [ -z "$FRONTEND_NS" ]; then
             FRONTEND_NS="${{ env.NAMESPACE }}"
           fi
@@ -223,7 +227,7 @@ jobs:
           REGION: "eastus"
           ENVIRONMENT: "dev"
           NAMESPACE: ${{ env.NAMESPACE }}
-          PROJECT_NAME: "twoservice-09"
+          PROJECT_NAME: "twoservice-10"
           DEPLOYMENT_STRATEGY: "rolling"
           COMMIT_SHA: ${{ github.sha }}
           RUN_ID: ${{ github.run_id }}
@@ -246,4 +250,4 @@ jobs:
         if: failure()
         run: |
           echo "Deployment failed! Cleaning up resources to avoid inherited failures..."
-          helm uninstall twoservice-09 -n ${{ env.NAMESPACE }} || true
+          helm uninstall twoservice-10 -n ${{ env.NAMESPACE }} || true

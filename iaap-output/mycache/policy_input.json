@@ -1,0 +1,8 @@
+{
+  "redis_name": "mycache",
+  "resource_group": "rg1",
+  "region": "eastus",
+  "_azure_resource_id": "/subscriptions/sub1/resourceGroups/rg1/providers/Microsoft.Cache/Redis/mycache",
+  "_provider": "azure",
+  "_resource_type": "redis_cache"
+}

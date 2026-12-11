@@ -107,8 +107,13 @@ def save_outputs(
         "dispatch_id": dispatch_id,
     }
 
-    if status == "succeeded" and result_data.get("public_url"):
-        deployment_outputs["public_url"] = result_data.get("public_url")
+    env_url = (os.environ.get("URL") or "").strip()
+    if env_url in ("None", "null") or "<pending" in env_url:
+        env_url = ""
+    resolved_public_url = result_data.get("public_url") or env_url
+
+    if status == "succeeded" and resolved_public_url:
+        deployment_outputs["public_url"] = resolved_public_url
     else:
         status = "failed"
         deployment_outputs["status"] = "failed"

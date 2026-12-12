@@ -1,0 +1,8 @@
+target_type: compose
+vm_provider: azure
+vm_target: virtual_machine
+vm_host: pending
+project_name: docker-compose
+environment: dev
+compose_file: deployment-output/docker-compose/compose/docker-compose.yml
+image_tag: 1.4.2

@@ -1,0 +1,179 @@
+name: docker-compose
+
+services:
+
+
+  backend:
+
+    image: ${DOCKER_REGISTRY}/backend:${IMAGE_TAG}
+
+    container_name: docker-compose-backend
+    restart: unless-stopped
+
+    ports:
+
+      - "127.0.0.1:8080:8080/tcp"
+
+
+
+    expose:
+
+      - "8080"
+
+
+
+    env_file:
+
+      - .env
+
+      - .env.secrets
+
+
+
+    environment:
+
+      DB_HOST: "${DB_HOST}"
+
+      DB_PORT: "${DB_PORT}"
+
+      DB_NAME: "${DB_NAME}"
+
+      DB_USER: "${DB_USER}"
+
+      DATABASE_URL: "${DATABASE_URL}"
+
+
+
+
+    depends_on:
+
+      postgres:
+        condition: service_healthy
+
+
+
+    networks:
+
+      - app-net
+
+
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+
+    deploy:
+
+
+      resources:
+        limits:
+
+          cpus: "0.75"
+
+
+          memory: "512M"
+
+
+
+
+  frontend:
+
+    image: ${DOCKER_REGISTRY}/frontend:${IMAGE_TAG}
+
+    container_name: docker-compose-frontend
+    restart: unless-stopped
+
+    ports:
+
+      - "127.0.0.1:8081:80/tcp"
+
+
+
+    expose:
+
+      - "80"
+
+
+
+    env_file:
+
+      - .env
+
+      - .env.secrets
+
+
+
+
+
+
+    networks:
+
+      - app-net
+
+
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:80/ || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+
+    deploy:
+
+
+      resources:
+        limits:
+
+          cpus: "0.25"
+
+
+          memory: "128M"
+
+
+
+
+
+  postgres:
+    image: postgres:16
+    container_name: docker-compose-postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+      - .env.secrets
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - docker-compose_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+
+      - app-net
+
+
+
+networks:
+
+  app-net:
+    driver: bridge
+
+
+
+
+volumes:
+
+  docker-compose_db_data: {}
+

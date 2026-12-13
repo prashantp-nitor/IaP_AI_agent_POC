@@ -5,4 +5,4 @@ vm_host: pending
 project_name: docker-compose
 environment: dev
 compose_file: deployment-output/docker-compose/compose/docker-compose.yml
-image_tag: 1.4.2
+image_tag: sha-9a7bc567

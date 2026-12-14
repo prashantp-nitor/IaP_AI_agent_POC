@@ -1,0 +1,107 @@
+{{- $ds := index .Values.datastores "redis" }}
+{{- if and $ds $ds.inCluster }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: redis
+  namespace: twoservice-wo-32
+  labels:
+    app: redis
+    managed-by: daas
+spec:
+  serviceName: redis
+  replicas: 1
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 6379
+              name: db
+          
+          env:
+            
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-secret
+                  key: REDIS_PASSWORD
+            
+            
+          
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "250m"
+              memory: "256Mi"
+          livenessProbe:
+            tcpSocket:
+              port: 6379
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket:
+              port: 6379
+            initialDelaySeconds: 10
+            periodSeconds: 5
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 5Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis
+  namespace: twoservice-wo-32
+  labels:
+    app: redis
+spec:
+  clusterIP: None
+  ports:
+    - port: 6379
+      targetPort: 6379
+      protocol: TCP
+      name: db
+  selector:
+    app: redis
+{{- end }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: redis-secret
+  namespace: {{ .Release.Namespace }}
+  annotations:
+    daas/secret-type: "datastore-credentials"
+    daas/engine: "redis"
+    daas/datastore-id: "redis"
+type: Opaque
+stringData:
+{{- if and $ds $ds.inCluster }}
+  
+  REDIS_PASSWORD: {{ if $ds.auth }}{{ index $ds.auth "REDIS_PASSWORD" | default "" | quote }}{{ else }}""{{ end }}
+  
+  REDIS_URL: {{ index $ds "connectionString" | default "" | quote }}
+{{- else }}
+  REDIS_URL: {{ if $ds }}{{ index $ds "connectionString" | default "" | quote }}{{ else }}""{{ end }}
+  
+{{- end }}

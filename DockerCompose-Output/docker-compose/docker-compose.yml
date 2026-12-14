@@ -5,7 +5,7 @@ services:
 
   backend:
 
-    image: ${DOCKER_REGISTRY}/backend:${IMAGE_TAG}
+    image: ${DOCKER_REGISTRY}/frontend:${IMAGE_TAG}
 
     container_name: docker-compose-backend
     restart: unless-stopped

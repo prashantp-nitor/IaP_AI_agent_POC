@@ -46,10 +46,10 @@ chmod 600 "$SECRETS_FILE"
 
 
   if command -v az >/dev/null 2>&1 && [ -n "${AZURE_KEYVAULT_NAME:-}" ]; then
-    VAL="$(az keyvault secret show --vault-name "$AZURE_KEYVAULT_NAME" --name "db-password" --query value -o tsv 2>/dev/null || true)"
-    [ -n "$VAL" ] && printf '%s=%s\n' "DB_PASSWORD" "$VAL" >> "$SECRETS_FILE"
-  elif [ -n "${DB_PASSWORD:-}" ]; then
-    printf '%s=%s\n' "DB_PASSWORD" "${DB_PASSWORD}" >> "$SECRETS_FILE"
+    VAL="$(az keyvault secret show --vault-name "$AZURE_KEYVAULT_NAME" --name "postgres-password" --query value -o tsv 2>/dev/null || true)"
+    [ -n "$VAL" ] && printf '%s=%s\n' "POSTGRES_PASSWORD" "$VAL" >> "$SECRETS_FILE"
+  elif [ -n "${POSTGRES_PASSWORD:-}" ]; then
+    printf '%s=%s\n' "POSTGRES_PASSWORD" "${POSTGRES_PASSWORD}" >> "$SECRETS_FILE"
   fi
 
 

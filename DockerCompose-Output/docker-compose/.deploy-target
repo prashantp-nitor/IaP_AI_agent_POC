@@ -3,6 +3,6 @@ vm_provider: azure
 vm_target: virtual_machine
 vm_host: pending
 project_name: docker-compose
-environment: staging
+environment: dev
 compose_file: deployment-output/docker-compose/compose/docker-compose.yml
 image_tag: sha-9a7bc567

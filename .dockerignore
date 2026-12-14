@@ -1,0 +1,15 @@
+.git
+.env*
+secrets/
+keys/
+node_modules/
+npm-debug.log
+build/
+dist/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+venv/
+.venv/
+Dockerfile
+.dockerignore

@@ -45,12 +45,6 @@ services:
 
 
 
-    depends_on:
-
-      postgres:
-        condition: service_healthy
-
-
 
     networks:
 
@@ -139,41 +133,10 @@ services:
 
 
 
-  postgres:
-    image: postgres:16
-    container_name: docker-compose-postgres
-    restart: unless-stopped
-    env_file:
-      - .env
-      - .env.secrets
-
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    volumes:
-      - docker-compose_db_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
-    networks:
-
-      - app-net
-
-
 
 networks:
 
   app-net:
     driver: bridge
 
-
-
-
-volumes:
-
-  docker-compose_db_data: {}
 

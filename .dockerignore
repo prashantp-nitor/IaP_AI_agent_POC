@@ -3,13 +3,9 @@
 secrets/
 keys/
 node_modules/
-npm-debug.log
-build/
-dist/
+package-lock.json
+*.log
 coverage/
 .nyc_output/
-*.tsbuildinfo
 venv/
-.venv/
-Dockerfile
-.dockerignore
+.DS_Store

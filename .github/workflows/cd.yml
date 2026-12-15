@@ -5,7 +5,6 @@ on:
     branches:
       - "feature/test-custom-acr-login"
       
-      - "networking"
       
     paths:
       - "deployment-output/unknown/**"

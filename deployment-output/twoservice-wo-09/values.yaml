@@ -1,0 +1,117 @@
+global:
+  namespace: twoservice-wo-09
+  registry: azdaasdeployment.azurecr.io
+  ingressHost: twoservice-wo-09.local
+  deploymentStrategy: rolling
+  environment: production
+  azureWorkloadIdentityClientId: ''
+  secretProviderClass: ''
+serviceAccount:
+  create: true
+  name: twoservice-wo-09-sa
+  labels: {}
+  annotations: null
+imagePullSecrets: []
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+nodeSelector:
+  kubernetes.io/os: linux
+tolerations: []
+services:
+  backend:
+    namespace: twoservice-wo-09
+    enabled: true
+    serviceName: backend
+    serviceType: ClusterIP
+    containerPort: 3000
+    replicaCount: 2
+    nodeSelector:
+      kubernetes.io/os: linux
+    tolerations: []
+    image:
+      repository: azdaasdeployment.azurecr.io/backend
+      tag: sha-87ee50d1
+      pullPolicy: IfNotPresent
+    ports:
+    - 3000
+    resources:
+      requests:
+        cpu: 500m
+        memory: 512Mi
+      limits:
+        cpu: 1000m
+        memory: 1Gi
+    env:
+      NODE_ENV: ''
+      PORT: ''
+  frontend:
+    namespace: twoservice-wo-09
+    enabled: true
+    serviceName: frontend
+    serviceType: ClusterIP
+    containerPort: 8080
+    replicaCount: 2
+    nodeSelector:
+      kubernetes.io/os: linux
+    tolerations: []
+    image:
+      repository: azdaasdeployment.azurecr.io/frontend
+      tag: sha-87ee50d1
+      pullPolicy: IfNotPresent
+    ports:
+    - 8080
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+    env: null
+database:
+  enabled: true
+  inCluster: false
+  connectionString: ''
+  host: ''
+  port: 5432
+  name: appdb
+  user: pgadmin
+  password: ''
+  migrations:
+    enabled: true
+    command: []
+datastores:
+  redis:
+    inCluster: true
+    engine: redis
+    image: redis:7-alpine
+    port: 6379
+    serviceName: redis
+    host: redis
+    connectionString: ''
+    auth:
+      REDIS_PASSWORD: ''
+  postgresql:
+    inCluster: false
+    engine: postgresql
+    image: postgresql
+    port: 5432
+    serviceName: postgresql-db
+    host: ''
+ingress:
+  enabled: false
+  className: azure-application-gateway
+  host: twoservice-wo-09.local
+  path: /
+  tls: false
+  tlsSecretName: twoservice-wo-09-tls-secret
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80

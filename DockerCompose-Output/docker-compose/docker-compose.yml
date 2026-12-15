@@ -7,18 +7,9 @@ services:
 
     image: ${DOCKER_REGISTRY}/backend:${IMAGE_TAG}
 
-    container_name: aa
+
 
     restart: unless-stopped
-
-
-    labels:
-      com.daas.replica_name: "aa"
-
-
-    ports:
-
-      - "127.0.0.1:8080:8080/tcp"
 
 
 
@@ -51,6 +42,12 @@ services:
 
 
 
+    depends_on:
+
+      postgres:
+        condition: service_healthy
+
+
 
     networks:
 
@@ -68,6 +65,8 @@ services:
 
     deploy:
 
+      replicas: 2
+
 
       resources:
         limits:
@@ -84,15 +83,9 @@ services:
 
     image: ${DOCKER_REGISTRY}/frontend:${IMAGE_TAG}
 
-    container_name: docker-compose-frontend
+
 
     restart: unless-stopped
-
-
-
-    ports:
-
-      - "0.0.0.0:8081:80/tcp"
 
 
 
@@ -129,6 +122,8 @@ services:
 
     deploy:
 
+      replicas: 2
+
 
       resources:
         limits:
@@ -142,10 +137,43 @@ services:
 
 
 
+  postgres:
+    image: postgres:16
+    container_name: docker-compose-postgres
+
+    restart: unless-stopped
+
+    env_file:
+      - .env
+      - .env.secrets
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - docker-compose_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    networks:
+
+      - app-net
+
+
 
 networks:
 
   app-net:
     driver: bridge
 
+
+
+
+volumes:
+
+  docker-compose_db_data: {}
 

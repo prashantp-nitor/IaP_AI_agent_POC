@@ -1,0 +1,45 @@
+{
+  "vnet_name": "twoservice-wo89-network",
+  "address_space": [
+    "10.0.0.0/16"
+  ],
+  "region": "eastus",
+  "subnets": [
+    {
+      "name": "app-subnet",
+      "cidr_block": "10.0.1.0/24",
+      "type": "private"
+    },
+    {
+      "name": "db-subnet",
+      "cidr_block": "10.0.2.0/24",
+      "type": "private"
+    },
+    {
+      "name": "ingress-subnet",
+      "cidr_block": "10.0.3.0/24",
+      "type": "public"
+    }
+  ],
+  "resource_group": "AZET-RG-Daas-Platform",
+  "tags": {
+    "ManagedBy": "IAAP",
+    "environment": "prod",
+    "owner": "user@company.com",
+    "project": "twoservice-wo89",
+    "job_id": "bf38a8e9-f022-42ec-b8f7-5801f95caabc",
+    "project_folder": "twoservice-wo89-bf38a8"
+  },
+  "cluster_name": "twoservice-wo89-aks",
+  "kubernetes_version": "1.34",
+  "node_count": "3",
+  "node_vm_size": "Standard_D2s_v3",
+  "os_disk_size_gb": "30",
+  "enable_auto_scaling": false,
+  "high_availability": true,
+  "subnet_name": "app-subnet",
+  "min_count": 3,
+  "max_count": 5,
+  "_provider": "azure",
+  "_resource_type": "kubernetes_service"
+}

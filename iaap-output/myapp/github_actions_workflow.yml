@@ -5,6 +5,10 @@ on:
     paths:
       - 'iaap-output/myapp/**'
 
+concurrency:
+  group: terraform-${{ github.ref }}-myapp
+  cancel-in-progress: false
+
 permissions:
   contents: read
 

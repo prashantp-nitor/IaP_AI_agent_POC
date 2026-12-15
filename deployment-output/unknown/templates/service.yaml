@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.services.api.serviceName | default "api" }}
+  namespace: {{ .Values.services.api.namespace | default .Release.Namespace }}
+  labels:
+    app: api
+spec:
+  type: {{ .Values.services.api.serviceType | default "LoadBalancer" }}
+  ports:
+    
+    - port: {{ index .Values.services.api.ports 0 | default 8080 }}
+      targetPort: {{ .Values.services.api.containerPort | default 8080 }}
+      protocol: TCP
+      name: http
+    
+  selector:
+    app: api

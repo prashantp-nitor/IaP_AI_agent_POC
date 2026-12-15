@@ -1,4 +1,3 @@
-# DaaS CI Dispatch: 00000000-0000-0000-0000-000000000101 @ 2026-12-15T04:52:41Z
 name: CI Security Scan and Container Build
 
 on:
@@ -20,15 +19,15 @@ permissions:
   security-events: write
 
 env:
-  REGISTRY: ${{ secrets.ACR_NAME != '' && format('{0}.azurecr.io', secrets.ACR_NAME) || vars.ACR_NAME != '' && format('{0}.azurecr.io', vars.ACR_NAME) || '' }}
-  NAMESPACE: default
-  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/00000000-0000-0000-0000-000000000101/source.zip?se=2026-12-15T05%3A52%3A40Z&sp=r&sv=2026-06-06&sr=b&sig=mID%2BIfvEpq9OjIvp%2Bn3L%2B2Z7Qp9fG2%2BoYDrosUwhyoI%3D"
+  REGISTRY: azdaasdeployment.azurecr.io
+  NAMESPACE: unknown
+  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/00000000-0000-0000-0000-000000000101/source.zip?se=2026-12-15T05%3A53%3A13Z&sp=r&sv=2026-06-06&sr=b&sig=MKtU4s8a2TXwultYmkIGBASdJFIsyZBcxNvCvcFkp6U%3D"
   JOB_ID: ${{ inputs.job_id || '00000000-0000-0000-0000-000000000101' }}
   AZURE_SECURITY_REPORTS_CONTAINER: "security-reports"
-  PROJECT_PREFIX: "00000000_0000_0000_0000_000000000101"
+  PROJECT_PREFIX: "UNKNOWN"
 
 jobs:
-  ci-security-and-build:
+  security-scan:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Code
@@ -168,45 +167,11 @@ jobs:
           args: >
             
             
-            -Dsonar.projectKey=daas-00000000-0000-0000-0000-000000000101
+            -Dsonar.projectKey=daas-unknown
             -Dsonar.sources=${{ env.SONAR_SOURCES || '.' }}
             -Dsonar.exclusions=**/*.tf,deployment-output/**,.github/**
             -Dsonar.scm.exclusions.disabled=true
       
-      
-
-      - name: Log in to Container Registry
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }}
-          password: ${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }}
-
-      
-      - name: Build api container image
-        uses: docker/build-push-action@v5
-        with:
-          context: ./app/.
-          file: ./app/Dockerfile
-          push: false
-          load: true
-          tags: ${{ env.REGISTRY }}/api:sha-00000000
-          
-          
-          
-
-      - name: Run Trivy Image Scan for api (JSON & Summary)
-        continue-on-error: true
-        run: |
-          mkdir -p security-reports
-          echo "Executing Trivy container image scan for api..."
-          trivy image --format json --output security-reports/image-api.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/api:sha-00000000 || true
-          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/api:sha-00000000 || true
-          sudo chmod -R 777 security-reports || true
-
-      - name: Push api image
-        run: |
-          docker push ${{ env.REGISTRY }}/api:sha-00000000
       
 
       - name: Upload Security Reports to Azure Blob Storage
@@ -226,5 +191,110 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: security-reports-${{ env.JOB_ID }}
+          path: security-reports/
+          retention-days: 30
+
+
+  build-and-push:
+    needs: security-scan
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          
+          - name: "api"
+            repo_name: "api"
+            context_dir: "."
+            dockerfile_path: "./Dockerfile"
+            image_tag: "sha-00000000"
+            build_args: ""
+          
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Download source artifact
+        if: env.SOURCE_ZIP_URL != ''
+        run: |
+          curl --fail --location --retry 3 "${{ env.SOURCE_ZIP_URL }}" -o source.zip
+          mkdir -p app
+          unzip -q source.zip -d app
+
+      - name: Install Trivy Scanner
+        run: |
+          if ! command -v trivy &> /dev/null; then
+            echo "Installing Trivy via official apt repository..."
+            sudo apt-get install -y wget apt-transport-https gnupg lsb-release
+            wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | sudo gpg --dearmor -o /usr/share/keyrings/trivy.gpg
+            echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb $(lsb_release -sc) main" | sudo tee /etc/apt/sources.list.d/trivy.list
+            sudo apt-get update -y && sudo apt-get install -y trivy || (curl -sfL https://raw.githubusercontent.com/aquasecurity/trivy/main/contrib/install.sh | sudo sh -s -- -b /usr/local/bin) || true
+          fi
+          trivy --version || echo "Trivy installed"
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME || secrets.ACR_username || secrets.REGISTRY_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD || secrets.ACR_password || secrets.REGISTRY_PASSWORD }}
+
+      - name: Resolve Matrix Build Args
+        id: resolve_build_args
+        env:
+          BUILD_ARG_KEYS: ${{ matrix.build_args }}
+          SECRETS_JSON: ${{ toJSON(secrets) }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, uuid
+          keys = [k.strip() for k in os.environ.get("BUILD_ARG_KEYS", "").split(",") if k.strip()]
+          secrets = json.loads(os.environ.get("SECRETS_JSON") or "{}")
+          lines = [f"{k}={secrets.get(k, '')}" for k in keys]
+          delim = f"EOF_{uuid.uuid4().hex}"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+              body = "\n".join(lines)
+              f.write(f"args<<{delim}\n{body}\n{delim}\n" if body else f"args<<{delim}\n{delim}\n")
+          PYEOF
+
+      - name: Build ${{ matrix.name }} container image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./app/${{ matrix.context_dir }}
+          file: ./app/${{ matrix.dockerfile_path }}
+          push: false
+          load: true
+          tags: ${{ env.REGISTRY }}/${{ matrix.repo_name }}:${{ matrix.image_tag }}
+          build-args: ${{ steps.resolve_build_args.outputs.args }}
+
+      - name: Run Trivy Image Scan for ${{ matrix.name }} (JSON & Summary)
+        continue-on-error: true
+        run: |
+          mkdir -p security-reports
+          echo "Executing Trivy container image scan for ${{ matrix.name }}..."
+          trivy image --format json --output security-reports/image-${{ matrix.name }}.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/${{ matrix.repo_name }}:${{ matrix.image_tag }} || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/${{ matrix.repo_name }}:${{ matrix.image_tag }} || true
+          sudo chmod -R 777 security-reports || true
+
+      - name: Push ${{ matrix.name }} image
+        run: |
+          docker push ${{ env.REGISTRY }}/${{ matrix.repo_name }}:${{ matrix.image_tag }}
+
+      - name: Upload Image Security Reports to Azure Blob Storage
+        if: always()
+        run: |
+          mkdir -p security-reports
+          sudo chmod -R 777 security-reports || true
+          echo "Uploading image security reports to Azure Blob container ${{ env.AZURE_SECURITY_REPORTS_CONTAINER }}/${{ env.JOB_ID }}..."
+          if [ -n "${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}" ]; then
+            az storage blob upload-batch               --connection-string "${{ secrets.AZURE_STORAGE_CONNECTION_STRING }}"               --destination "${{ env.AZURE_SECURITY_REPORTS_CONTAINER }}"               --source security-reports/               --destination-path "${{ env.JOB_ID }}"               --overwrite || echo "Warning: Azure storage upload failed, relying on artifact fallback."
+          else
+            echo "AZURE_STORAGE_CONNECTION_STRING not configured in secrets. Using workflow artifact storage."
+          fi
+
+      - name: Upload Image Security Reports as Workflow Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-reports-${{ env.JOB_ID }}-${{ matrix.name }}
           path: security-reports/
           retention-days: 30

@@ -1,16 +1,18 @@
-FROM node:20-alpine AS builder
-WORKDIR /app
-COPY package*.json ./
-RUN npm ci --omit=dev
+FROM eclipse-temurin:21-jdk-alpine AS builder
+WORKDIR /build
+COPY .mvn/ .mvn/
+COPY mvnw pom.xml ./
+RUN ./mvnw dependency:go-offline
+COPY src/ src/
+RUN ./mvnw package -DskipTests
 
-FROM node:20-alpine AS runtime
-WORKDIR /app
+FROM eclipse-temurin:21-jre-alpine
 RUN apk add --no-cache curl
-COPY --from=builder /app/node_modules ./node_modules
-COPY package.json server.js ./
-USER node
-EXPOSE 3000
-ENV PORT=3000
-ENV NODE_ENV=production
-HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 CMD curl -f http://localhost:3000/health || exit 1
-CMD ["node", "server.js"]
+RUN addgroup -g 1000 appgroup && adduser -u 1000 -G appgroup -D appuser
+WORKDIR /app
+COPY --from=builder /build/target/backend-0.0.2-SNAPSHOT.jar app.jar
+RUN chown -R appuser:appgroup /app
+USER appuser
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=3s --start-period=40s --retries=3 CMD curl -f http://localhost:8080/actuator/health || exit 1
+ENTRYPOINT ["java", "-jar", "app.jar"]

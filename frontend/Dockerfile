@@ -1,12 +1,17 @@
-FROM nginx:1.25-alpine AS runtime
-WORKDIR /usr/share/nginx/html
-RUN sed -i 's/listen 80;/listen 8080;/g' /etc/nginx/conf.d/default.conf &&     sed -i 's/user  nginx;/#user  nginx;/g' /etc/nginx/nginx.conf
-RUN apk add --no-cache curl
-COPY default.conf /etc/nginx/conf.d/default.conf
-COPY index.html /usr/share/nginx/html/index.html
-COPY app.js /usr/share/nginx/html/app.js
-RUN chown -R nginx:nginx /usr/share/nginx/html &&     chown -R nginx:nginx /etc/nginx/conf.d &&     touch /var/run/nginx.pid &&     chown -R nginx:nginx /var/run/nginx.pid &&     chown -R nginx:nginx /var/cache/nginx &&     chown -R nginx:nginx /var/log/nginx
+FROM node:20-alpine AS builder
+WORKDIR /app
+COPY package*.json .
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM nginxinc/nginx-unprivileged:1.25-alpine
+USER root
+RUN sed -i 's/listen 80;/listen 8080;/g' /etc/nginx/conf.d/default.conf
+COPY --from=builder /app/dist /usr/share/nginx/html
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+RUN chown -R nginx:nginx /usr/share/nginx/html /var/cache/nginx /var/log/nginx /etc/nginx/conf.d && \n    chmod -R 755 /usr/share/nginx/html
 USER nginx
 EXPOSE 8080
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3   CMD curl -f http://127.0.0.1:8080/ || exit 1
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 CMD wget --no-verbose --tries=1 --spider http://127.0.0.1:8080/ || exit 1
 CMD ["nginx", "-g", "daemon off;"]

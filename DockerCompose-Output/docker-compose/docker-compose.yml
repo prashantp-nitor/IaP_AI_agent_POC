@@ -8,8 +8,15 @@ services:
     image: ${DOCKER_REGISTRY}/backend:${IMAGE_TAG}
 
 
+    container_name: docker-compose-backend
+
 
     restart: unless-stopped
+
+
+    ports:
+
+      - "127.0.0.1:8080:8080/tcp"
 
 
 
@@ -65,8 +72,6 @@ services:
 
     deploy:
 
-      replicas: 2
-
 
       resources:
         limits:
@@ -84,8 +89,15 @@ services:
     image: ${DOCKER_REGISTRY}/frontend:${IMAGE_TAG}
 
 
+    container_name: docker-compose-frontend
+
 
     restart: unless-stopped
+
+
+    ports:
+
+      - "0.0.0.0:8081:80/tcp"
 
 
 
@@ -121,8 +133,6 @@ services:
 
 
     deploy:
-
-      replicas: 2
 
 
       resources:

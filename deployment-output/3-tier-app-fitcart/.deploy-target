@@ -1,6 +1,6 @@
 deployment_target: vm
-vm_name: 3-tier-app-fitcart-vm
-resource_group: AZET-RG-Daas-Platform
+vm_name: DockerComposeVM
+resource_group: AZET-RG-DAAS-PLATFORM
 region: eastus
 cloud_provider: azure
 registry: azdaasdeployment.azurecr.io

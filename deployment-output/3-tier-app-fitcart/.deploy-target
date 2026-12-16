@@ -1,6 +1,9 @@
-cluster_name: test-demo-4-aks
+deployment_target: vm
+vm_name: 3-tier-app-fitcart-vm
 resource_group: AZET-RG-Daas-Platform
 region: eastus
 cloud_provider: azure
-namespace: 3-tier-app-fitcart
 registry: azdaasdeployment.azurecr.io
+key_vault_name: 
+managed_identity_client_id: 
+vm_ip: 

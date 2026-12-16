@@ -1,8 +1,8 @@
 {
-  "job_id": "782aa882-2164-4851-bbbb-aaf10ca445eb",
-  "dispatched_at": "2026-12-16T04:03:44Z",
+  "job_id": "8973fb31-4ab1-46c1-8439-0a6c893fef45",
+  "dispatched_at": "2026-12-16T04:24:31Z",
   "target_cluster": "default",
-  "resource_group": "AZET-RG-Daas-Platform",
-  "namespace": "3-tier-app-fitcart-prod",
-  "image_tag": "sha-782aa882"
+  "resource_group": "AZET-RG-DAAS-PLATFORM",
+  "namespace": "test-deom-16-prod",
+  "image_tag": "sha-8973fb31"
 }

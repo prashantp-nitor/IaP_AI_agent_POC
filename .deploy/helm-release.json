@@ -1,8 +1,8 @@
 {
-  "job_id": "b2efb7ed-3308-4d69-85ab-6494c92290cc",
-  "dispatched_at": "2026-12-16T04:58:43Z",
+  "job_id": "e12f47cc-579f-4d32-b763-5661c7533b93",
+  "dispatched_at": "2026-12-17T07:37:44Z",
   "target_cluster": "default",
   "resource_group": "AZET-RG-DAAS-PLATFORM",
-  "namespace": "3-tier-app-fitcart-prod",
-  "image_tag": "sha-b2efb7ed"
+  "namespace": "docker-compose-prod",
+  "image_tag": "sha-e12f47cc"
 }

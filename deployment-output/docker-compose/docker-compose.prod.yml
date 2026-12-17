@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/backend:${IMAGE_TAG:-sha-9b8d678b}
+    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/backend:${IMAGE_TAG:-sha-54c613ef}
     container_name: docker-compose-backend
     restart: unless-stopped
     ports:
@@ -11,7 +11,7 @@ services:
           cpus: '1.0'
           memory: 512M
   frontend:
-    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/frontend:${IMAGE_TAG:-sha-9b8d678b}
+    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/frontend:${IMAGE_TAG:-sha-54c613ef}
     container_name: docker-compose-frontend
     restart: unless-stopped
     ports:

@@ -1,8 +1,8 @@
 {
-  "job_id": "54c613ef-ae9f-4314-9bed-06334c5444eb",
-  "dispatched_at": "2026-12-17T08:57:57Z",
+  "job_id": "4d44e153-b63c-4ae1-8b3b-3444fd159264",
+  "dispatched_at": "2026-12-17T09:47:23Z",
   "target_cluster": "default",
   "resource_group": "AZET-RG-DAAS-PLATFORM",
   "namespace": "docker-compose-prod",
-  "image_tag": "sha-54c613ef"
+  "image_tag": "sha-4d44e153"
 }

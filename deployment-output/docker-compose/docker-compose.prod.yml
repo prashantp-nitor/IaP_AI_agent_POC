@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/backend:${IMAGE_TAG:-sha-54c613ef}
+    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/backend:${IMAGE_TAG:-sha-4d44e153}
     container_name: docker-compose-backend
     restart: unless-stopped
     ports:
@@ -10,8 +10,13 @@ services:
         limits:
           cpus: '1.0'
           memory: 512M
+    depends_on:
+      postgresql-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
   frontend:
-    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/frontend:${IMAGE_TAG:-sha-54c613ef}
+    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/frontend:${IMAGE_TAG:-sha-4d44e153}
     container_name: docker-compose-frontend
     restart: unless-stopped
     ports:
@@ -28,12 +33,25 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-  postgresql:
+  postgresql-db:
     image: postgres:15-alpine
+    container_name: docker-compose-postgresql-db
     restart: unless-stopped
+    ports:
+    - 5432:5432
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-appdb}
       POSTGRES_USER: ${POSTGRES_USER:-appuser}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-    ports:
-    - 5432:5432
+    volumes:
+    - docker-compose_postgresql-db_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U ${POSTGRES_USER:-appuser} -d ${POSTGRES_DB:-appdb}
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+volumes:
+  docker-compose_postgresql-db_data: {}

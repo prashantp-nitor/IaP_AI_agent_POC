@@ -7,18 +7,18 @@ on:
       
       
     paths:
-      - "deployment-output/3tierapp-75/**"
+      - "deployment-output/3tierapp-60/**"
       - "deployment-output/**"
   workflow_dispatch:
     inputs:
       job_id:
         description: "DaaS Job ID"
         required: false
-        default: "191c34a6-02f9-494c-87a8-f0aa89b17078"
+        default: "4e38c267-75fb-4a53-9fe2-875ced3f2791"
       image_tag:
         description: "Container Image Tag"
         required: false
-        default: "sha-191c34a6"
+        default: "sha-4e38c267"
 
 permissions:
   id-token: write
@@ -26,8 +26,8 @@ permissions:
 
 env:
   REGISTRY: azdaasdeployment.azurecr.io
-  NAMESPACE: 3tierapp-75
-  JOB_ID: ${{ inputs.job_id || '191c34a6-02f9-494c-87a8-f0aa89b17078' }}
+  NAMESPACE: 3tierapp-60
+  JOB_ID: ${{ inputs.job_id || '4e38c267-75fb-4a53-9fe2-875ced3f2791' }}
 
 jobs:
   deploy-to-kubernetes:
@@ -44,7 +44,7 @@ jobs:
       - name: Resolve Target Cluster & Key Vault
         id: resolve_target
         run: |
-          DEPLOY_TARGET_FILE="deployment-output/3tierapp-75/.deploy-target"
+          DEPLOY_TARGET_FILE="deployment-output/3tierapp-60/.deploy-target"
           if [ ! -f "$DEPLOY_TARGET_FILE" ]; then
             DEPLOY_TARGET_FILE="deployment-output/${{ env.NAMESPACE }}/.deploy-target"
           fi
@@ -126,7 +126,7 @@ jobs:
         run: |
           PROJECT_DIR="${{ steps.resolve_target.outputs.project_dir }}"
           if [ -z "$PROJECT_DIR" ] || [ ! -d "$PROJECT_DIR" ]; then
-            PROJECT_DIR="deployment-output/3tierapp-75"
+            PROJECT_DIR="deployment-output/3tierapp-60"
           fi
           if [ ! -d "$PROJECT_DIR" ]; then
             PROJECT_DIR="deployment-output/${{ env.NAMESPACE }}"
@@ -145,22 +145,22 @@ jobs:
           fi
 
           for chart_path in $CHART_DIRS; do
-            CHART_NAME=$(yq e '.name' "$chart_path/Chart.yaml" 2>/dev/null || echo "3tierapp-75")
+            CHART_NAME=$(yq e '.name' "$chart_path/Chart.yaml" 2>/dev/null || echo "3tierapp-60")
             if [ -z "$CHART_NAME" ] || [ "$CHART_NAME" = "null" ]; then
-              CHART_NAME="3tierapp-75"
+              CHART_NAME="3tierapp-60"
             fi
             echo "=========================================="
             echo "Deploying Helm chart: $CHART_NAME from $chart_path"
             echo "=========================================="
 
-            helm upgrade --install "$CHART_NAME" "$chart_path" --namespace "${{ env.NAMESPACE }}" --create-namespace --set-string "global.registry=${{ env.REGISTRY }}" --set-string "global.deploymentStrategy=rolling" --set-string "services.backend.image.repository=${{ env.REGISTRY }}/backend" --set-string "services.backend.image.tag=${{ inputs.image_tag || 'sha-191c34a6' }}" --set-string "services.backend.namespace=3tierapp-75" --set-string "services.frontend.image.repository=${{ env.REGISTRY }}/frontend" --set-string "services.frontend.image.tag=${{ inputs.image_tag || 'sha-191c34a6' }}" --set-string "services.frontend.namespace=3tierapp-75" --timeout 5m0s
+            helm upgrade --install "$CHART_NAME" "$chart_path" --namespace "${{ env.NAMESPACE }}" --create-namespace --set-string "global.registry=${{ env.REGISTRY }}" --set-string "global.deploymentStrategy=rolling" --set-string "services.backend.image.repository=${{ env.REGISTRY }}/backend" --set-string "services.backend.image.tag=${{ inputs.image_tag || 'sha-4e38c267' }}" --set-string "services.backend.namespace=3tierapp-60" --set-string "services.frontend.image.repository=${{ env.REGISTRY }}/frontend" --set-string "services.frontend.image.tag=${{ inputs.image_tag || 'sha-4e38c267' }}" --set-string "services.frontend.namespace=3tierapp-60" --timeout 5m0s
           done
 
       - name: Wait for Frontend LoadBalancer IP
         run: |
           echo "Waiting for Frontend LoadBalancer external IP..."
           FRONTEND_SVC="frontend"
-          FRONTEND_NS="3tierapp-75"
+          FRONTEND_NS="3tierapp-60"
           if [ -z "$FRONTEND_NS" ]; then
             FRONTEND_NS="${{ env.NAMESPACE }}"
           fi
@@ -191,7 +191,7 @@ jobs:
         run: |
           echo "Retrieving public IP/hostname from frontend service..."
           FRONTEND_SVC="frontend"
-          FRONTEND_NS="3tierapp-75"
+          FRONTEND_NS="3tierapp-60"
           if [ -z "$FRONTEND_NS" ]; then
             FRONTEND_NS="${{ env.NAMESPACE }}"
           fi
@@ -226,14 +226,14 @@ jobs:
           REGION: "eastus"
           ENVIRONMENT: "production"
           NAMESPACE: ${{ env.NAMESPACE }}
-          PROJECT_NAME: "3tierapp-75"
+          PROJECT_NAME: "3tierapp-60"
           DEPLOYMENT_STRATEGY: "rolling"
           COMMIT_SHA: ${{ github.sha }}
           RUN_ID: ${{ github.run_id }}
           JOB_STATUS: ${{ job.status }}
           PUBLIC_URL: ${{ env.URL }}
-          INFRA_OUTPUTS_JSON: '{"endpoints": [{"name": "backend", "is_frontend": false, "ports": [8080]},{"name": "frontend", "is_frontend": true, "ports": [80]}]}'
-          DB_CONFIG_JSON: '{"POSTGRES_DB": "post_8qf0iy", "POSTGRES_PASSWORD": "OJ!yIq*qD6bX3ms*G\u0026R8CNgp", "POSTGRES_USER": "post_jqr7ww"}'
+          INFRA_OUTPUTS_JSON: '{"endpoints": [{"name": "backend", "is_frontend": false, "ports": [8080]},{"name": "frontend", "is_frontend": true, "ports": [8080]}]}'
+          DB_CONFIG_JSON: '{"POSTGRES_DB": "post_wwlywt", "POSTGRES_PASSWORD": "wZs^62myEPZZ#gN%q42JnvOM", "POSTGRES_USER": "post_ojda0p"}'
         run: |
           echo "Saving deployment execution outputs directly to database via DATABASE_URL..."
           if [ -z "$DATABASE_URL" ]; then
@@ -249,4 +249,4 @@ jobs:
         if: failure()
         run: |
           echo "Deployment failed! Cleaning up resources to avoid inherited failures..."
-          helm uninstall 3tierapp-75 -n ${{ env.NAMESPACE }} || true
+          helm uninstall 3tierapp-60 -n ${{ env.NAMESPACE }} || true

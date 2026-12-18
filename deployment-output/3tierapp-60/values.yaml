@@ -1,0 +1,116 @@
+global:
+  namespace: 3tierapp-60
+  registry: azdaasdeployment.azurecr.io
+  ingressHost: 3tierapp-60.local
+  deploymentStrategy: rolling
+  environment: production
+  azureWorkloadIdentityClientId: ''
+  secretProviderClass: ''
+serviceAccount:
+  create: true
+  name: 3tierapp-60-sa
+  labels: {}
+  annotations: null
+imagePullSecrets: []
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+nodeSelector:
+  kubernetes.io/os: linux
+tolerations: []
+services:
+  backend:
+    namespace: 3tierapp-60
+    enabled: true
+    serviceName: backend
+    serviceType: ClusterIP
+    containerPort: 8080
+    replicaCount: 1
+    nodeSelector:
+      kubernetes.io/os: linux
+    tolerations: []
+    image:
+      repository: azdaasdeployment.azurecr.io/backend
+      tag: sha-4e38c267
+      pullPolicy: IfNotPresent
+    ports:
+    - 8080
+    resources:
+      requests:
+        cpu: 500m
+        memory: 512Mi
+      limits:
+        cpu: 1000m
+        memory: 1Gi
+    env: null
+  frontend:
+    namespace: 3tierapp-60
+    enabled: true
+    serviceName: frontend
+    serviceType: LoadBalancer
+    containerPort: 8080
+    replicaCount: 1
+    nodeSelector:
+      kubernetes.io/os: linux
+    tolerations: []
+    image:
+      repository: azdaasdeployment.azurecr.io/frontend
+      tag: sha-4e38c267
+      pullPolicy: IfNotPresent
+    ports:
+    - 8080
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
+    env: null
+database:
+  enabled: true
+  inCluster: true
+  connectionString: ''
+  host: postgresql-db
+  port: 5432
+  name: postgresql
+  user: postgres
+  password: ''
+  migrations:
+    enabled: false
+    command: []
+  engine: postgresql
+  image:
+    repository: postgres
+    tag: 15-alpine
+    pullPolicy: IfNotPresent
+  storage:
+    size: 10Gi
+    storageClassName: managed-csi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 250m
+      memory: 256Mi
+  auth:
+    POSTGRES_DB: post_wwlywt
+    POSTGRES_USER: post_ojda0p
+    POSTGRES_PASSWORD: ''
+ingress:
+  enabled: false
+  className: azure-application-gateway
+  host: 3tierapp-60.local
+  path: /
+  tls: false
+  tlsSecretName: 3tierapp-60-tls-secret
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80

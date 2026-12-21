@@ -1,6 +1,6 @@
 {
   "job_id": "2452e445-5e46-4a89-b508-61b0aadf3ab3",
-  "dispatched_at": "2026-12-21T05:56:28Z",
+  "dispatched_at": "2026-12-21T06:03:15Z",
   "target_cluster": "test-demo-5-aks",
   "resource_group": "AZET-RG-Daas-Platform",
   "namespace": "3tierapp-54",

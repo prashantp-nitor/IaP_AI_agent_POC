@@ -1,4 +1,4 @@
-# DaaS CI Dispatch: d0f20957-8ca3-485e-9e85-448f911ca072 @ 2026-12-22T09:09:21Z
+# DaaS CI Dispatch: 2f418c24-cb5a-410f-a3e5-ac97b3c884f7 @ 2026-12-22T14:01:24Z
 name: CI Security Scan and Container Build
 
 on:
@@ -12,7 +12,7 @@ on:
       job_id:
         description: "DaaS Job ID"
         required: true
-        default: "d0f20957-8ca3-485e-9e85-448f911ca072"
+        default: "2f418c24-cb5a-410f-a3e5-ac97b3c884f7"
 
 permissions:
   id-token: write
@@ -22,10 +22,10 @@ permissions:
 env:
   REGISTRY: testdemo5acrc2167d.azurecr.io
   NAMESPACE: dd-prod
-  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/d0f20957-8ca3-485e-9e85-448f911ca072/source.zip?se=2026-12-22T10%3A09%3A21Z&sp=r&sv=2026-06-06&sr=b&sig=AOelM%2BmFGEIOcPTHGgoE2QkcuXcI8x6gdfHRO8xuNPI%3D"
-  JOB_ID: ${{ inputs.job_id || 'd0f20957-8ca3-485e-9e85-448f911ca072' }}
+  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/2f418c24-cb5a-410f-a3e5-ac97b3c884f7/source.zip?se=2026-12-22T15%3A01%3A24Z&sp=r&sv=2026-06-06&sr=b&sig=Pm0bimz8BSCI3zqGPsjnrJ7jxwP8YRwj7%2BFU4wLDFKQ%3D"
+  JOB_ID: ${{ inputs.job_id || '2f418c24-cb5a-410f-a3e5-ac97b3c884f7' }}
   AZURE_SECURITY_REPORTS_CONTAINER: "security-reports"
-  PROJECT_PREFIX: "D0F20957_8CA3_485E_9E85_448F911CA072"
+  PROJECT_PREFIX: "2F418C24_CB5A_410F_A3E5_AC97B3C884F7"
 
 jobs:
   ci-security-and-build:
@@ -168,7 +168,7 @@ jobs:
           args: >
             
             
-            -Dsonar.projectKey=daas-d0f20957-8ca3-485e-9e85-448f911ca072
+            -Dsonar.projectKey=daas-2f418c24-cb5a-410f-a3e5-ac97b3c884f7
             -Dsonar.sources=${{ env.SONAR_SOURCES || '.' }}
             -Dsonar.exclusions=**/*.tf,deployment-output/**,.github/**
             -Dsonar.scm.exclusions.disabled=true
@@ -190,7 +190,7 @@ jobs:
           file: ./app/backend/Dockerfile
           push: false
           load: true
-          tags: ${{ env.REGISTRY }}/backend:sha-d0f20957
+          tags: ${{ env.REGISTRY }}/backend:sha-2f418c24
           
           
           
@@ -200,13 +200,13 @@ jobs:
         run: |
           mkdir -p security-reports
           echo "Executing Trivy container image scan for backend..."
-          trivy image --format json --output security-reports/image-backend.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/backend:sha-d0f20957 || true
-          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/backend:sha-d0f20957 || true
+          trivy image --format json --output security-reports/image-backend.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/backend:sha-2f418c24 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/backend:sha-2f418c24 || true
           sudo chmod -R 777 security-reports || true
 
       - name: Push backend image
         run: |
-          docker push ${{ env.REGISTRY }}/backend:sha-d0f20957
+          docker push ${{ env.REGISTRY }}/backend:sha-2f418c24
       
       - name: Build frontend container image
         uses: docker/build-push-action@v5
@@ -215,7 +215,7 @@ jobs:
           file: ./app/frontend/Dockerfile
           push: false
           load: true
-          tags: ${{ env.REGISTRY }}/frontend:sha-d0f20957
+          tags: ${{ env.REGISTRY }}/frontend:sha-2f418c24
           
           
           
@@ -225,13 +225,13 @@ jobs:
         run: |
           mkdir -p security-reports
           echo "Executing Trivy container image scan for frontend..."
-          trivy image --format json --output security-reports/image-frontend.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/frontend:sha-d0f20957 || true
-          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/frontend:sha-d0f20957 || true
+          trivy image --format json --output security-reports/image-frontend.json --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/frontend:sha-2f418c24 || true
+          trivy image --severity CRITICAL,HIGH,MEDIUM,LOW ${{ env.REGISTRY }}/frontend:sha-2f418c24 || true
           sudo chmod -R 777 security-reports || true
 
       - name: Push frontend image
         run: |
-          docker push ${{ env.REGISTRY }}/frontend:sha-d0f20957
+          docker push ${{ env.REGISTRY }}/frontend:sha-2f418c24
       
 
       - name: Upload Security Reports to Azure Blob Storage

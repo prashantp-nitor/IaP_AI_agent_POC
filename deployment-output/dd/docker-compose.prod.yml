@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/backend:${IMAGE_TAG:-sha-2f418c24}
+    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/backend:${IMAGE_TAG:-sha-8b0764ba}
     container_name: dd-backend
     restart: unless-stopped
     ports:
@@ -16,11 +16,11 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
   frontend:
-    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/frontend:${IMAGE_TAG:-sha-2f418c24}
+    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/frontend:${IMAGE_TAG:-sha-8b0764ba}
     container_name: dd-frontend
     restart: unless-stopped
     ports:
-    - 8081:8081
+    - 8054:8054
     deploy:
       resources:
         limits:
@@ -29,7 +29,7 @@ services:
     healthcheck:
       test:
       - CMD-SHELL
-      - curl -fsS http://localhost:8081/health || exit 1
+      - curl -fsS http://localhost:8054/health || exit 1
       interval: 30s
       timeout: 5s
       retries: 3

@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/backend:${IMAGE_TAG:-sha-d0f20957}
+    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/backend:${IMAGE_TAG:-sha-2f418c24}
     container_name: dd-backend
     restart: unless-stopped
     ports:
@@ -16,7 +16,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
   frontend:
-    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/frontend:${IMAGE_TAG:-sha-d0f20957}
+    image: ${REGISTRY:-testdemo5acrc2167d.azurecr.io}/frontend:${IMAGE_TAG:-sha-2f418c24}
     container_name: dd-frontend
     restart: unless-stopped
     ports:

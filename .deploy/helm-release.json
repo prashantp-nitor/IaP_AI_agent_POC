@@ -1,8 +1,8 @@
 {
-  "job_id": "d0f20957-8ca3-485e-9e85-448f911ca072",
-  "dispatched_at": "2026-12-22T09:12:58Z",
+  "job_id": "2f418c24-cb5a-410f-a3e5-ac97b3c884f7",
+  "dispatched_at": "2026-12-22T14:04:52Z",
   "target_cluster": "default",
   "resource_group": "AZET-RG-DAAS-PLATFORM",
   "namespace": "dd-prod",
-  "image_tag": "sha-d0f20957"
+  "image_tag": "sha-2f418c24"
 }

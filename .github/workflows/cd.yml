@@ -6,7 +6,7 @@ on:
       image_tag:
         description: Container image tag to deploy
         required: false
-        default: 'sha-c721c336'
+        default: 'sha-d0f20957'
   push:
     branches: ["feature/update-pipeline"]
     paths:
@@ -42,7 +42,7 @@ jobs:
         run: |
           COMPOSE_B64=$(base64 -w0 "deployment-output/dd/docker-compose.prod.yml")
           ENV_INIT_B64="IyEvdXNyL2Jpbi9lbnYgYmFzaApzZXQgLWUKdG91Y2ggL29wdC9kZC8uZW52ICYmIGNobW9kIDYwMCAvb3B0L2RkLy5lbnYKX2dlbl9wdygpIHsgb3BlbnNzbCByYW5kIC1oZXggMTYgMj4vZGV2L251bGwgfHwgcHl0aG9uMyAtYyAnaW1wb3J0IHNlY3JldHM7IHByaW50KHNlY3JldHMudG9rZW5faGV4KDE2KSknOyB9Cl9lbnN1cmVfZW52KCkgeyBncmVwIC1xRSAiXiQxPSIgL29wdC9kZC8uZW52IHx8IHByaW50ZiAnJXM9JXNcbicgIiQxIiAiJDIiID4+IC9vcHQvZGQvLmVudjsgfQpfZ2V0X2VudigpIHsgZ3JlcCAtRSAiXiQxPSIgL29wdC9kZC8uZW52IHwgaGVhZCAtbjEgfCBjdXQgLWQ9IC1mMi07IH0KX2Vuc3VyZV9lbnYgUE9TVEdSRVNfREIgImFwcGRiIgpfZW5zdXJlX2VudiBQT1NUR1JFU19VU0VSICJhcHB1c2VyIgpfZW5zdXJlX2VudiBQT1NUR1JFU19QQVNTV09SRCAiJChfZ2VuX3B3KSIKUEdfREI9JChfZ2V0X2VudiBQT1NUR1JFU19EQik7IFBHX1VTRVI9JChfZ2V0X2VudiBQT1NUR1JFU19VU0VSKTsgUEdfUFc9JChfZ2V0X2VudiBQT1NUR1JFU19QQVNTV09SRCkKX2Vuc3VyZV9lbnYgREFUQUJBU0VfVVJMICJwb3N0Z3Jlc3FsOi8vJHtQR19VU0VSfToke1BHX1BXfUBwb3N0Z3Jlc3FsLWRiOjU0MzIvJHtQR19EQn0iCg=="
-          IMAGE_TAG="${{ inputs.image_tag || 'sha-c721c336' }}"
+          IMAGE_TAG="${{ inputs.image_tag || 'sha-d0f20957' }}"
           REGISTRY="${{ steps.target.outputs.registry }}"
           ACR_NAME="${REGISTRY%%.*}"
           ACR_TOKEN=""
@@ -77,7 +77,7 @@ jobs:
         if: always()
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL || secrets.SUPABASE_DB_URL || secrets.AZURE_POSTGRES_URL }}
-          JOB_ID: "c721c336-9fdf-4019-8cb0-876ae62f3a5a"
+          JOB_ID: "d0f20957-8ca3-485e-9e85-448f911ca072"
           PROVIDER: "azure"
           REGION: "eastus"
           ENVIRONMENT: "production"
@@ -88,7 +88,7 @@ jobs:
           RUN_ID: ${{ github.run_id }}
           JOB_STATUS: ${{ job.status }}
           PUBLIC_URL: ${{ steps.vm_deploy.outputs.public_url }}
-          INFRA_OUTPUTS_JSON: '{"endpoints":[{"name":"backend","is_frontend":false,"ports":[8080]},{"name":"frontend","is_frontend":true,"ports":[80]}],"datastores":[{"id":"postgresql","name":"postgresql","type":"database","enabled":true,"managed":false,"supported":true,"engine":"postgresql","image_repo":"postgres","image_tag":"15-alpine","image":"postgres:15-alpine","port":5432,"mount_path":"/var/lib/postgresql/data","storage_size":"10Gi","auth_keys":["POSTGRES_DB","POSTGRES_USER","POSTGRES_PASSWORD"],"auth_values":{"POSTGRES_DB":"post_bc5a44","POSTGRES_USER":"post_7tuard","POSTGRES_PASSWORD":"%VoZujo8xrBoC3PZDJq5W*Ty"},"db_url_env":"DATABASE_URL","db_url_template":"postgresql://{{ .Values.database.auth.POSTGRES_USER }}:{{ .Values.database.auth.POSTGRES_PASSWORD }}@postgresql-db:5432/{{ .Values.database.auth.POSTGRES_DB }}","db_url_resolved":"postgresql://post_7tuard:%VoZujo8xrBoC3PZDJq5W*Ty@postgresql-db:5432/post_bc5a44","connection_string":"postgresql://post_7tuard:%VoZujo8xrBoC3PZDJq5W*Ty@postgresql-db:5432/post_bc5a44","host":"postgresql-db","service_name":"postgresql-db","bound_services":["backend"],"compatibility_alias":"global_db"}]}'
+          INFRA_OUTPUTS_JSON: '{"endpoints":[{"name":"backend","is_frontend":false,"ports":[8080]},{"name":"frontend","is_frontend":true,"ports":[8081,80]}],"datastores":[{"id":"postgresql","name":"postgresql","type":"database","enabled":true,"managed":false,"supported":true,"engine":"postgresql","image_repo":"postgres","image_tag":"15-alpine","image":"postgres:15-alpine","port":5432,"mount_path":"/var/lib/postgresql/data","storage_size":"10Gi","auth_keys":["POSTGRES_DB","POSTGRES_USER","POSTGRES_PASSWORD"],"auth_values":{"POSTGRES_DB":"post_xdbbqo","POSTGRES_USER":"post_bxouh0","POSTGRES_PASSWORD":"*raIFr20cR1^TItV0V#L6SV2"},"db_url_env":"DATABASE_URL","db_url_template":"postgresql://{{ .Values.database.auth.POSTGRES_USER }}:{{ .Values.database.auth.POSTGRES_PASSWORD }}@postgresql-db:5432/{{ .Values.database.auth.POSTGRES_DB }}","db_url_resolved":"postgresql://post_bxouh0:*raIFr20cR1^TItV0V#L6SV2@postgresql-db:5432/post_xdbbqo","connection_string":"postgresql://post_bxouh0:*raIFr20cR1^TItV0V#L6SV2@postgresql-db:5432/post_xdbbqo","host":"postgresql-db","service_name":"postgresql-db","bound_services":["backend"],"compatibility_alias":"global_db"}]}'
           DB_CONFIG_JSON: "{}"
         run: |
           if [ -z "$DATABASE_URL" ]; then

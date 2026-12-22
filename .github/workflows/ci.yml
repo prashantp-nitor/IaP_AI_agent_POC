@@ -1,4 +1,4 @@
-# DaaS CI Dispatch: c721c336-9fdf-4019-8cb0-876ae62f3a5a @ 2026-12-22T05:40:58Z
+# DaaS CI Dispatch: c721c336-9fdf-4019-8cb0-876ae62f3a5a @ 2026-12-22T09:03:51Z
 name: CI Security Scan and Container Build
 
 on:
@@ -21,8 +21,8 @@ permissions:
 
 env:
   REGISTRY: testdemo5acrc2167d.azurecr.io
-  NAMESPACE: dd-prod
-  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/c721c336-9fdf-4019-8cb0-876ae62f3a5a/source.zip?se=2026-12-22T06%3A40%3A58Z&sp=r&sv=2026-06-06&sr=b&sig=ruBlsIGLm6lgyWm7xwJ41ioFXav5NRi4lZtCZvWvkH8%3D"
+  NAMESPACE: default
+  SOURCE_ZIP_URL: "https://daasstorageacct.blob.core.windows.net/deployment-source/c721c336-9fdf-4019-8cb0-876ae62f3a5a/source.zip?se=2026-12-22T10%3A03%3A50Z&sp=r&sv=2026-06-06&sr=b&sig=hMJvjwqzU7qkCEzKcu5Zxu7aKtngFEpxUnJ0CW5egQM%3D"
   JOB_ID: ${{ inputs.job_id || 'c721c336-9fdf-4019-8cb0-876ae62f3a5a' }}
   AZURE_SECURITY_REPORTS_CONTAINER: "security-reports"
   PROJECT_PREFIX: "C721C336_9FDF_4019_8CB0_876AE62F3A5A"

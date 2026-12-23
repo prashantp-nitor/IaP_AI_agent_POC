@@ -59,6 +59,12 @@ def main() -> None:
     run_id = os.environ.get("RUN_ID") or ""
     job_status = os.environ.get("JOB_STATUS") or ""
     public_url = os.environ.get("PUBLIC_URL") or ""
+    dns_fqdn = os.environ.get("DNS_FQDN") or ""
+    dns_mode = os.environ.get("DNS_MODE") or ""
+    public_ip = os.environ.get("PUBLIC_IP") or ""
+    tls_enabled = str(os.environ.get("TLS_ENABLED") or "").strip().lower() in ("true", "1", "yes")
+    tls_ready = str(os.environ.get("TLS_READY") or "").strip().lower() in ("true", "1", "yes")
+    dns_issuer = os.environ.get("DNS_ISSUER") or ""
 
     infra_details = {
         "provider": provider,
@@ -89,7 +95,22 @@ def main() -> None:
         "public_url": public_url,
         "status": job_status,
         "db_config": db_config,
+        "dns_fqdn": dns_fqdn,
+        "dns_mode": dns_mode,
+        "public_ip": public_ip,
+        "tls_enabled": tls_enabled,
+        "tls_ready": tls_ready,
+        "dns_issuer": dns_issuer,
     }
+    if dns_fqdn or dns_mode or public_ip:
+        deployment_outputs["dns"] = {
+            "fqdn": dns_fqdn or None,
+            "mode": dns_mode or None,
+            "ip": public_ip or None,
+            "tls": tls_enabled,
+            "issuer": dns_issuer or None,
+            "tls_ready": tls_ready,
+        }
     recorded_at = datetime.now(timezone.utc).isoformat()
     success_snapshot = build_success_snapshot(
         deployment_outputs, deployment_details, infra_details, recorded_at

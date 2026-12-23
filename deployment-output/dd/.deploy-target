@@ -3,7 +3,15 @@ vm_name: DockerComposeVM
 resource_group: AZET-RG-DAAS-PLATFORM
 region: eastus
 cloud_provider: azure
-registry: testdemo5acrc2167d.azurecr.io
+registry: azdaasdeployment.azurecr.io
 key_vault_name: 
 managed_identity_client_id: 
+public_ip: 
+private_ip: 
 vm_ip: 
+dns_label: dd-prod-8668
+dns_fqdn: 
+dns_mode: azure_label
+public_ip_name: 
+dns_issuer: letsencrypt-prod
+custom_domain: 

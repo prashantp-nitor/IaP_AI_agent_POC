@@ -1,0 +1,94 @@
+{
+  "cluster_name": "sampleapp-op-0-aks",
+  "region": "eastus",
+  "kubernetes_version": "1.34",
+  "node_count": "1",
+  "node_vm_size": "Standard_D2s_v3",
+  "os_disk_size_gb": "30",
+  "enable_auto_scaling": false,
+  "high_availability": false,
+  "min_count": 1,
+  "max_count": 2,
+  "node_pools": [
+    {
+      "id": "pool-default",
+      "name": "agentpool",
+      "poolType": "vmss",
+      "mode": "System",
+      "osType": "Linux",
+      "osSku": "Ubuntu",
+      "vmSku": "Standard_D2s_v3",
+      "minNodes": 3,
+      "maxNodes": 5,
+      "zones": "1, 2, 3",
+      "isPrimary": true
+    }
+  ],
+  "type": "virtual_network",
+  "clusterName": "sampleapp-op-0-aks",
+  "highAvailability": false,
+  "minNodes": 1,
+  "maxNodes": 2,
+  "vmSku": "Standard_D2s_v3",
+  "k8sVersion": "1.34 (Latest)",
+  "autoScaling": false,
+  "nodePools": [
+    {
+      "id": "pool-default",
+      "name": "agentpool",
+      "poolType": "vmss",
+      "mode": "System",
+      "osType": "Linux",
+      "osSku": "Ubuntu",
+      "vmSku": "Standard_D2s_v3",
+      "minNodes": 3,
+      "maxNodes": 5,
+      "zones": "1, 2, 3",
+      "isPrimary": true
+    }
+  ],
+  "field_values": {
+    "vnet_name": "sampleapp-op-0-network",
+    "address_space": "10.0.0.0/16"
+  },
+  "subnet_name": "app-subnet",
+  "resource_group": "AZET-RG-Daas-Platform",
+  "tags": {
+    "ManagedBy": "IAAP",
+    "environment": "prod",
+    "owner": "user@company.com",
+    "project": "sampleapp-op-0",
+    "job_id": "b493f8f0-aa00-4754-8df0-2b6c1cffd65b",
+    "project_folder": "sampleapp-op-0-b493f8"
+  },
+  "catalogue_selections": {
+    "resource_group": true,
+    "managed_identity": true,
+    "load_balancer": true,
+    "monitoring": true,
+    "backup": true
+  },
+  "vnet_name": "sampleapp-op-0-network",
+  "address_space": "10.0.0.0/16",
+  "subnets": [
+    {
+      "name": "app-subnet",
+      "cidr_block": "10.0.1.0/24",
+      "type": "private"
+    },
+    {
+      "name": "db-subnet",
+      "cidr_block": "10.0.2.0/24",
+      "type": "private"
+    },
+    {
+      "name": "ingress-subnet",
+      "cidr_block": "10.0.3.0/24",
+      "type": "public"
+    }
+  ],
+  "vnetName": "sampleapp-op-0-network",
+  "addressSpace": "10.0.0.0/16",
+  "_provider": "azure",
+  "_resource_type": "kubernetes_service"
+}

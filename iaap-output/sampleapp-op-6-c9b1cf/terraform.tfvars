@@ -1,0 +1,24 @@
+region = "eastus"
+resource_group_name = "AZET-RG-Daas-Platform"
+extra_tags = {
+  ManagedBy = "IAAP"
+  environment = "prod"
+  owner = "user@company.com"
+  project = "sampleapp-op-6"
+  job_id = "c9b1cfee-10e1-4b31-b7aa-8fcd35fabc1b"
+  project_folder = "sampleapp-op-6-c9b1cf"
+}
+cluster_name = "sampleapp-op-6-aks"
+kubernetes_version = "1.34"
+node_count = 1
+node_vm_size = "Standard_D2s_v3"
+network_plugin = "azure"
+network_policy = "azure"
+dns_prefix = "sampleapp-op-6-aks"
+enable_rbac = true
+os_disk_size_gb = 30
+user_assigned_identity_name = "sampleapp-op-6-c9b1cf-identity"
+log_analytics_workspace_name = "sampleapp-op-6-c9b1cf-law"
+log_analytics_retention_days = 30
+backup_vault_name = "sampleapp-op-6-c9b1cf-rsv"
+backup_retention_days = 14

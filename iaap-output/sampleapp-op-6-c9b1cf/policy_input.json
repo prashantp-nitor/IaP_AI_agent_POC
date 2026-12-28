@@ -1,0 +1,94 @@
+{
+  "cluster_name": "sampleapp-op-6-aks",
+  "region": "eastus",
+  "kubernetes_version": "1.34",
+  "node_count": "1",
+  "node_vm_size": "Standard_D2s_v3",
+  "os_disk_size_gb": "30",
+  "enable_auto_scaling": false,
+  "high_availability": false,
+  "min_count": 1,
+  "max_count": 2,
+  "node_pools": [
+    {
+      "id": "pool-default",
+      "name": "agentpool",
+      "poolType": "vmss",
+      "mode": "System",
+      "osType": "Linux",
+      "osSku": "Ubuntu",
+      "vmSku": "Standard_D2s_v3",
+      "minNodes": 3,
+      "maxNodes": 5,
+      "zones": "1, 2, 3",
+      "isPrimary": true
+    }
+  ],
+  "type": "compute",
+  "clusterName": "sampleapp-op-6-aks",
+  "highAvailability": false,
+  "minNodes": 1,
+  "maxNodes": 2,
+  "vmSku": "Standard_D2s_v3",
+  "k8sVersion": "1.34 (Latest)",
+  "autoScaling": false,
+  "nodePools": [
+    {
+      "id": "pool-default",
+      "name": "agentpool",
+      "poolType": "vmss",
+      "mode": "System",
+      "osType": "Linux",
+      "osSku": "Ubuntu",
+      "vmSku": "Standard_D2s_v3",
+      "minNodes": 3,
+      "maxNodes": 5,
+      "zones": "1, 2, 3",
+      "isPrimary": true
+    }
+  ],
+  "field_values": {
+    "cluster_name": "sampleapp-op-6-aks",
+    "high_availability": false,
+    "kubernetes_version": "1.34",
+    "node_vm_size": "Standard_D2s_v3",
+    "node_count": 1,
+    "min_count": 1,
+    "max_count": 2,
+    "enable_auto_scaling": false,
+    "node_pools": [
+      {
+        "id": "pool-default",
+        "name": "agentpool",
+        "poolType": "vmss",
+        "mode": "System",
+        "osType": "Linux",
+        "osSku": "Ubuntu",
+        "vmSku": "Standard_D2s_v3",
+        "minNodes": 3,
+        "maxNodes": 5,
+        "zones": "1, 2, 3",
+        "isPrimary": true
+      }
+    ]
+  },
+  "subnet_name": "app-subnet",
+  "resource_group": "AZET-RG-Daas-Platform",
+  "tags": {
+    "ManagedBy": "IAAP",
+    "environment": "prod",
+    "owner": "user@company.com",
+    "project": "sampleapp-op-6",
+    "job_id": "c9b1cfee-10e1-4b31-b7aa-8fcd35fabc1b",
+    "project_folder": "sampleapp-op-6-c9b1cf"
+  },
+  "catalogue_selections": {
+    "resource_group": true,
+    "managed_identity": true,
+    "load_balancer": true,
+    "monitoring": true,
+    "backup": true
+  },
+  "_provider": "azure",
+  "_resource_type": "kubernetes_service"
+}

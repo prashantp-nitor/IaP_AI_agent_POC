@@ -1,0 +1,9 @@
+deployment_target: vm
+vm_name: DockerComposeVM
+resource_group: AZET-RG-DAAS-PLATFORM
+region: eastus
+cloud_provider: azure
+registry: azdaasdeployment.azurecr.io
+key_vault_name: 
+managed_identity_client_id: 
+vm_ip: 

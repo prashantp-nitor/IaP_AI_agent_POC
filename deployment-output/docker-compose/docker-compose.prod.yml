@@ -1,0 +1,57 @@
+services:
+  backend:
+    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/backend:${IMAGE_TAG:-sha-fe283c67}
+    container_name: docker-compose-backend
+    restart: unless-stopped
+    ports:
+    - 8080:8080
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    depends_on:
+      postgresql-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+  frontend:
+    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/frontend:${IMAGE_TAG:-sha-fe283c67}
+    container_name: docker-compose-frontend
+    restart: unless-stopped
+    ports:
+    - 8081:8081
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - curl -fsS http://localhost:8081/health || exit 1
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  postgresql-db:
+    image: postgres:15-alpine
+    container_name: docker-compose-postgresql-db
+    restart: unless-stopped
+    ports:
+    - 5432:5432
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-appdb}
+      POSTGRES_USER: ${POSTGRES_USER:-appuser}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+    - docker-compose_postgresql-db_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+      - CMD-SHELL
+      - pg_isready -U ${POSTGRES_USER:-appuser} -d ${POSTGRES_DB:-appdb}
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+volumes:
+  docker-compose_postgresql-db_data: {}

@@ -6,10 +6,11 @@ cloud_provider: azure
 registry: azdaasdeployment.azurecr.io
 key_vault_name: 
 managed_identity_client_id: 
+proxy_mode: caddy
 public_ip: 
 private_ip: 
 vm_ip: 
-dns_label: docker-compose-prod-70ab
+dns_label: docker-compose-prod-0cbd
 dns_fqdn: 
 dns_mode: azure_label
 public_ip_name: 

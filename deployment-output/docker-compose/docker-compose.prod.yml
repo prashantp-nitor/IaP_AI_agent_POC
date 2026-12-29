@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/backend:${IMAGE_TAG:-sha-d980c965}
+    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/backend:${IMAGE_TAG:-sha-2df87075}
     container_name: docker-compose-backend
     restart: unless-stopped
     deploy:
@@ -14,7 +14,7 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
   frontend:
-    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/frontend:${IMAGE_TAG:-sha-d980c965}
+    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/frontend:${IMAGE_TAG:-sha-2df87075}
     container_name: docker-compose-frontend
     restart: unless-stopped
     deploy:
@@ -25,7 +25,7 @@ services:
     healthcheck:
       test:
       - CMD-SHELL
-      - curl -fsS http://localhost:80/health || exit 1
+      - curl -fsS http://localhost:8081/health || exit 1
       interval: 30s
       timeout: 5s
       retries: 3

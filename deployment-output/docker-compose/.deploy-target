@@ -6,4 +6,12 @@ cloud_provider: azure
 registry: azdaasdeployment.azurecr.io
 key_vault_name: 
 managed_identity_client_id: 
+public_ip: 
+private_ip: 
 vm_ip: 
+dns_label: docker-compose-prod-b6a8
+dns_fqdn: 
+dns_mode: azure_label
+public_ip_name: 
+dns_issuer: letsencrypt-prod
+custom_domain: 

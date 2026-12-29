@@ -1,10 +1,8 @@
 services:
   backend:
-    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/backend:${IMAGE_TAG:-sha-fe283c67}
+    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/backend:${IMAGE_TAG:-sha-b6a84a34}
     container_name: docker-compose-backend
     restart: unless-stopped
-    ports:
-    - 8080:8080
     deploy:
       resources:
         limits:
@@ -16,11 +14,9 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
   frontend:
-    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/frontend:${IMAGE_TAG:-sha-fe283c67}
+    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/frontend:${IMAGE_TAG:-sha-b6a84a34}
     container_name: docker-compose-frontend
     restart: unless-stopped
-    ports:
-    - 8081:8081
     deploy:
       resources:
         limits:
@@ -37,8 +33,6 @@ services:
     image: postgres:15-alpine
     container_name: docker-compose-postgresql-db
     restart: unless-stopped
-    ports:
-    - 5432:5432
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-appdb}
       POSTGRES_USER: ${POSTGRES_USER:-appuser}
@@ -53,5 +47,23 @@ services:
       timeout: 5s
       retries: 5
       start_period: 15s
+  caddy:
+    image: caddy:2.8-alpine
+    container_name: docker-compose-caddy
+    restart: unless-stopped
+    ports:
+    - 80:80
+    - 443:443
+    environment:
+      APP_FQDN: ${APP_FQDN}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL}
+    volumes:
+    - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    - caddy_data:/data
+    - caddy_config:/config
+    depends_on:
+    - frontend
 volumes:
   docker-compose_postgresql-db_data: {}
+  caddy_data: {}
+  caddy_config: {}

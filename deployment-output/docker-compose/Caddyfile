@@ -1,0 +1,12 @@
+{
+    email {$LETSENCRYPT_EMAIL}
+}
+
+{$APP_FQDN} {
+    handle /api* {
+        reverse_proxy backend:8080
+    }
+    handle {
+        reverse_proxy frontend:8081
+    }
+}

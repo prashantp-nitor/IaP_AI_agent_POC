@@ -9,7 +9,7 @@ managed_identity_client_id:
 public_ip: 
 private_ip: 
 vm_ip: 
-dns_label: docker-compose-prod-bd00
+dns_label: docker-compose-prod-d980
 dns_fqdn: 
 dns_mode: azure_label
 public_ip_name: 

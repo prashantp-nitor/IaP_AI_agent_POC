@@ -1,0 +1,31 @@
+{
+  "cluster_name": "cartfitbill-1-aks",
+  "region": "eastus",
+  "kubernetes_version": "1.34",
+  "node_count": "3",
+  "node_vm_size": "Standard_D2s_v3",
+  "os_disk_size_gb": "30",
+  "enable_auto_scaling": false,
+  "high_availability": true,
+  "subnet_name": "app-subnet",
+  "min_count": 3,
+  "max_count": 5,
+  "resource_group": "AZET-RG-Daas-Platform",
+  "tags": {
+    "ManagedBy": "IAAP",
+    "environment": "prod",
+    "owner": "user@company.com",
+    "project": "cartfitbill-1",
+    "job_id": "49530ede-d0bc-495c-855f-c180801c0468",
+    "project_folder": "cartfitbill-1-49530e"
+  },
+  "catalogue_selections": {
+    "resource_group": true,
+    "managed_identity": true,
+    "load_balancer": true,
+    "monitoring": true,
+    "backup": true
+  },
+  "_provider": "azure",
+  "_resource_type": "kubernetes_service"
+}

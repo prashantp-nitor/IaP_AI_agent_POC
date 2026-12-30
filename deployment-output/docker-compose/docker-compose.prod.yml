@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/backend:${IMAGE_TAG:-sha-5b4aa697}
+    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/backend:${IMAGE_TAG:-sha-d29fc10f}
     container_name: docker-compose-backend
     restart: unless-stopped
     deploy:
@@ -23,9 +23,14 @@ services:
       retries: 3
       start_period: 15s
     environment:
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
       DATABASE_URL: ${DATABASE_URL}
+      DB_HOST: postgresql-db
+      DB_NAME: ${POSTGRES_DB:-appdb}
+      DB_PORT: '5432'
+      DB_USER: ${POSTGRES_USER:-appuser}
   frontend:
-    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/frontend:${IMAGE_TAG:-sha-5b4aa697}
+    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/frontend:${IMAGE_TAG:-sha-d29fc10f}
     container_name: docker-compose-frontend
     restart: unless-stopped
     deploy:

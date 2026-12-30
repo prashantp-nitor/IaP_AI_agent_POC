@@ -10,7 +10,7 @@ proxy_mode: host_nginx
 public_ip: 
 private_ip: 
 vm_ip: 
-dns_label: docker-compose-prod-f8b3
+dns_label: docker-compose-prod-b1df
 dns_fqdn: 
 dns_mode: azure_label
 public_ip_name: 

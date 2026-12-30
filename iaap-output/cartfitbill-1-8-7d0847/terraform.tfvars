@@ -1,0 +1,24 @@
+region = "eastus"
+resource_group_name = "AZET-RG-Daas-Platform"
+extra_tags = {
+  ManagedBy = "IAAP"
+  environment = "prod"
+  owner = "user@company.com"
+  project = "cartfitbill-1-8"
+  job_id = "7d0847f0-3257-4004-9be0-5983c0ca52be"
+  project_folder = "cartfitbill-1-8-7d0847"
+}
+cluster_name = "cartfitbill-1-8-aks"
+kubernetes_version = "1.34"
+node_count = 3
+node_vm_size = "Standard_D2s_v3"
+network_plugin = "azure"
+network_policy = "azure"
+dns_prefix = "cartfitbill-1-8-aks"
+enable_rbac = true
+os_disk_size_gb = 30
+user_assigned_identity_name = "cartfitbill-1-8-7d0847-identity"
+log_analytics_workspace_name = "cartfitbill-1-8-7d0847-law"
+log_analytics_retention_days = 30
+backup_vault_name = "cartfitbill-1-8-7d0847-rsv"
+backup_retention_days = 14

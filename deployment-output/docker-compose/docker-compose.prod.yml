@@ -1,6 +1,6 @@
 services:
   backend:
-    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/backend:${IMAGE_TAG:-sha-d29fc10f}
+    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/backend:${IMAGE_TAG:-sha-f8b37847}
     container_name: docker-compose-backend
     restart: unless-stopped
     deploy:
@@ -30,7 +30,7 @@ services:
       DB_PORT: '5432'
       DB_USER: ${POSTGRES_USER:-appuser}
   frontend:
-    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/frontend:${IMAGE_TAG:-sha-d29fc10f}
+    image: ${REGISTRY:-azdaasdeployment.azurecr.io}/frontend:${IMAGE_TAG:-sha-f8b37847}
     container_name: docker-compose-frontend
     restart: unless-stopped
     deploy:
